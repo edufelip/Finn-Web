@@ -79,50 +79,72 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
   };
 
   return (
-    <section className="rounded-2xl border border-white/70 bg-white/85 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.08)] backdrop-blur">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-[color:var(--foreground)]">Create a post</h2>
-          <p className="text-sm text-[color:var(--muted)]">
-            {auth.isAuthenticated
-              ? `Signed in as ${auth.displayName}.`
-              : 'Read is public. Writing requires authentication.'}
-          </p>
+    <section
+      id="composer"
+      className="rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.08)] sm:p-4 2xl:p-5"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--primary)]/15 text-sm font-semibold text-[color:var(--foreground)]">
+            {auth.isAuthenticated ? auth.displayName.slice(0, 1).toUpperCase() : 'U'}
+          </div>
+          <div className="min-w-0">
+            <h2 className="line-clamp-1 text-[15px] font-semibold leading-[1.25] text-[color:var(--foreground)] 2xl:leading-[1.32]">
+              Start a discussion
+            </h2>
+            <p className="mt-0.5 text-xs leading-[1.35] text-[color:var(--muted)] 2xl:leading-[1.45]">
+              {auth.isAuthenticated
+                ? `Signed in as ${auth.displayName}.`
+                : 'Read is public. Writing requires authentication.'}
+            </p>
+          </div>
         </div>
         {auth.isAuthenticated ? (
           <button
             type="button"
             onClick={handleSignOut}
-            className="rounded-full border border-[color:var(--outline)] px-3 py-1.5 text-xs font-semibold text-[color:var(--foreground)] transition hover:bg-white"
+            className="rounded-full border border-[color:var(--outline)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--foreground)] transition hover:border-[color:var(--primary)]"
           >
             Sign out
           </button>
         ) : null}
       </div>
 
+      <div className="mt-3 flex flex-wrap gap-2 text-xs 2xl:mt-3.5">
+        <span className="rounded-full border border-[color:var(--outline)] bg-[color:var(--background)] px-3 py-1 text-[11px] text-[color:var(--muted)]">
+          High-signal only
+        </span>
+        <span className="rounded-full border border-[color:var(--outline)] bg-[color:var(--background)] px-3 py-1 text-[11px] text-[color:var(--muted)]">
+          Be specific
+        </span>
+        <span className="rounded-full border border-[color:var(--outline)] bg-[color:var(--background)] px-3 py-1 text-[11px] text-[color:var(--muted)]">
+          Cite context
+        </span>
+      </div>
+
       {auth.isLoadingAuth ? (
-        <p className="text-sm text-[color:var(--muted)]">Loading authentication status...</p>
+        <p className="mt-4 text-sm text-[color:var(--muted)]">Loading authentication status...</p>
       ) : null}
 
       {!auth.isLoadingAuth && !auth.isAuthenticated ? (
-        <ComposerAuthPrompt
-          email={email}
-          onEmailChange={setEmail}
-          onSendMagicLink={handleMagicLinkSignIn}
-        />
+        <div className="mt-3.5 rounded-xl border border-[color:var(--outline)] bg-[color:var(--background)] p-2.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] sm:p-3 2xl:p-3.5">
+          <ComposerAuthPrompt email={email} onEmailChange={setEmail} onSendMagicLink={handleMagicLinkSignIn} />
+        </div>
       ) : null}
 
       {!auth.isLoadingAuth && auth.isAuthenticated ? (
-        <ComposerPublishForm
-          communities={postingCommunities.availableCommunities}
-          selectedCommunityId={postingCommunities.effectiveCommunityId}
-          onCommunityChange={postingCommunities.setSelectedCommunityId}
-          content={content}
-          onContentChange={setContent}
-          canSubmit={canSubmit}
-          isSubmitting={submitState.status === 'pending'}
-          onSubmit={handleSubmit}
-        />
+        <div className="mt-4">
+          <ComposerPublishForm
+            communities={postingCommunities.availableCommunities}
+            selectedCommunityId={postingCommunities.effectiveCommunityId}
+            onCommunityChange={postingCommunities.setSelectedCommunityId}
+            content={content}
+            onContentChange={setContent}
+            canSubmit={canSubmit}
+            isSubmitting={submitState.status === 'pending'}
+            onSubmit={handleSubmit}
+          />
+        </div>
       ) : null}
 
       {submitState.message ? (

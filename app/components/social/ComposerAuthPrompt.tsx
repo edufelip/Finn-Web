@@ -13,20 +13,21 @@ export default function ComposerAuthPrompt({
 }: ComposerAuthPromptProps) {
   return (
     <div className="space-y-3">
-      <label className="block text-sm text-[color:var(--foreground)]">
-        Email for magic link
+      <p className="text-[13px] text-[color:var(--muted)]">Use a magic link to publish from web.</p>
+      <label className="block text-[13px] font-medium text-[color:var(--foreground)]">
+        Email
         <input
           type="email"
           value={email}
           onChange={(event) => onEmailChange(event.target.value)}
           placeholder="you@example.com"
-          className="mt-2 w-full rounded-xl border border-[color:var(--outline)] bg-white px-3 py-2 text-sm text-[color:var(--foreground)] outline-none focus:border-[color:var(--primary)]"
+          className="mt-2 w-full rounded-xl border border-[color:var(--outline)] bg-[color:var(--surface)] px-3 py-2 text-[13px] text-[color:var(--foreground)] outline-none transition placeholder:text-[color:var(--muted)]/80 focus:border-[color:var(--primary)]"
         />
       </label>
       <button
         type="button"
         onClick={onSendMagicLink}
-        className="rounded-full bg-[color:var(--primary)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-105"
+        className="rounded-full bg-[color:var(--primary)] px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-white transition hover:brightness-110"
       >
         Send magic link
       </button>

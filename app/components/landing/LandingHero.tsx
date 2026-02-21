@@ -1,102 +1,76 @@
 import Image from 'next/image';
+import Link from 'next/link';
+import ThemeToggle from '../ThemeToggle';
 import { brand } from '../../../brand';
-
-type StoreBadgeProps = {
-  href: string;
-  badgeSrc: string;
-  badgeAlt: string;
-  width: number;
-  height: number;
-};
 
 type LandingHeroProps = {
   appStoreUrl: string;
   playStoreUrl: string;
 };
 
-function StoreBadge({ href, badgeSrc, badgeAlt, width, height }: StoreBadgeProps) {
-  const isLive = Boolean(href);
-  const baseClass =
-    'inline-flex h-12 items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:h-14';
-  const stateClass = isLive ? 'hover:-translate-y-0.5' : 'cursor-not-allowed opacity-70';
-  const wrapperClass = `${baseClass} ${stateClass}`;
-  const badge = (
-    <Image
-      src={badgeSrc}
-      alt={badgeAlt}
-      width={width}
-      height={height}
-      className="h-full w-[132px] object-contain sm:w-[150px]"
-      priority
-    />
-  );
-
-  if (isLive) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={wrapperClass}
-        aria-label={badgeAlt}
-      >
-        {badge}
-      </a>
-    );
-  }
-
-  return (
-    <div aria-disabled="true" className={wrapperClass} aria-label={badgeAlt}>
-      {badge}
-    </div>
-  );
-}
-
 export default function LandingHero({ appStoreUrl, playStoreUrl }: LandingHeroProps) {
+  const primaryStoreUrl = appStoreUrl || playStoreUrl;
+
   return (
-    <header className="flex flex-col gap-10">
-      <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-[0_20px_40px_rgba(15,23,42,0.08)]">
-          <Image
-            src="/icon.png"
-            alt={`${brand.name} logo`}
-            width={36}
-            height={36}
-            priority
-            className="rounded-full"
+    <header className="sticky top-0 z-40 border-b border-[color:var(--outline)] bg-[color:var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
+      <div className="mx-auto flex h-16 w-full max-w-[100rem] items-center justify-between gap-2 px-4 sm:px-6">
+        <div className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[color:var(--primary)] shadow-[0_3px_10px_rgba(31,127,224,0.35)]">
+              <Image
+                src="/icon.png"
+                alt={`${brand.name} logo`}
+                width={24}
+                height={24}
+                priority
+                className="rounded-full"
+              />
+            </div>
+            <div>
+              <p className="text-[15px] font-semibold leading-none text-[color:var(--foreground)]">{brand.name}</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[color:var(--muted)]">Social feed</p>
+            </div>
+          </Link>
+        </div>
+
+        <label className="relative hidden w-full max-w-lg md:block">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[color:var(--muted)]">
+            Search
+          </span>
+          <input
+            type="text"
+            placeholder="Find communities, topics, and posts"
+            className="h-10 w-full rounded-full border border-transparent bg-[color:var(--background)] pl-24 pr-4 text-[13px] text-[color:var(--foreground)] shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] outline-none transition placeholder:text-[color:var(--muted)]/80 focus:border-[color:var(--primary)] focus:bg-[color:var(--surface)]"
           />
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-[color:var(--muted)]">Finn Social</p>
-          <p className="text-lg font-semibold text-[color:var(--foreground)]">{brand.domain}</p>
-        </div>
-      </div>
+        </label>
 
-      <div className="max-w-4xl">
-        <h1 className="text-4xl font-semibold leading-tight text-[color:var(--foreground)] md:text-6xl">
-          Discover communities and posts that deserve your attention.
-        </h1>
-        <p className="mt-5 text-lg leading-relaxed text-[color:var(--muted)] md:text-xl">
-          {brand.name} brings together thoughtful communities, ranked discussions, and real people
-          building signal over noise.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-4 md:flex-row">
-        <StoreBadge
-          href={appStoreUrl}
-          badgeSrc="/badges/app-store.svg"
-          badgeAlt="Download on the App Store"
-          width={120}
-          height={40}
-        />
-        <StoreBadge
-          href={playStoreUrl}
-          badgeSrc="/badges/google-play.png"
-          badgeAlt="Get it on Google Play"
-          width={172}
-          height={60}
-        />
+        <div className="flex items-center gap-1.5">
+          <a
+            href="#composer"
+            className="hidden rounded-full border border-[color:var(--outline)] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--foreground)] transition hover:border-[color:var(--primary)] sm:inline-flex"
+          >
+            Write
+          </a>
+          <ThemeToggle />
+          {primaryStoreUrl ? (
+            <a
+              href={primaryStoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-[color:var(--primary)] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition hover:brightness-110"
+            >
+              Get app
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="cursor-not-allowed rounded-full bg-[color:var(--outline)] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/80"
+            >
+              Get app
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );

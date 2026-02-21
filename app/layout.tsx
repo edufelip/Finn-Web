@@ -54,12 +54,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        suppressHydrationWarning
-        style={brandCssVars}
-        className={`${displayFont.variable} ${bodyFont.variable} antialiased`}
-      >
+    <html lang="en" style={brandCssVars}>
+      <body suppressHydrationWarning className={`${displayFont.variable} ${bodyFont.variable} antialiased`}>
         {children}
       </body>
     </html>

@@ -22,18 +22,45 @@ function Avatar({ imageUrl, label }: { imageUrl: string | null; label: string })
       width={36}
       height={36}
       className="h-9 w-9 rounded-full object-cover"
+      loading="lazy"
     />
   );
 }
 
+function formatCount(value: number): string {
+  if (value >= 1000) {
+    return `${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k`;
+  }
+  return String(value);
+}
+
 function formatDate(value: string | null): string {
   if (!value) {
-    return 'recently';
+    return 'just now';
   }
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
-    return 'recently';
+    return 'just now';
   }
+
+  const diffMs = Date.now() - date.getTime();
+  const minute = 60_000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+
+  if (diffMs < hour) {
+    const mins = Math.max(Math.round(diffMs / minute), 1);
+    return `${mins}m ago`;
+  }
+  if (diffMs < day) {
+    const hours = Math.max(Math.round(diffMs / hour), 1);
+    return `${hours}h ago`;
+  }
+  if (diffMs < 7 * day) {
+    const days = Math.max(Math.round(diffMs / day), 1);
+    return `${days}d ago`;
+  }
+
   return date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -46,44 +73,79 @@ export default function FeaturedPostsSection({ posts }: FeaturedPostsSectionProp
   }
 
   return (
-    <section className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-semibold text-[color:var(--foreground)]">Featured Posts</h2>
-        <p className="text-sm text-[color:var(--muted)]">
-          Popular conversations across Finn communities.
-        </p>
+    <section className="space-y-3.5">
+      <div className="flex flex-wrap items-center gap-2 pb-0.5">
+        <span className="rounded-full border border-[color:var(--outline)] bg-[color:var(--surface)] px-4 py-1.5 text-[13px] font-semibold text-[color:var(--foreground)]">
+          Hot
+        </span>
+        <span className="rounded-full px-4 py-1.5 text-[13px] font-medium text-[color:var(--muted)]">New</span>
+        <span className="rounded-full px-4 py-1.5 text-[13px] font-medium text-[color:var(--muted)]">Top</span>
       </div>
 
-      <div className="grid gap-4">
+      <div className="space-y-3.5">
         {posts.map((post) => (
           <article
             key={post.id}
-            className="rounded-3xl border border-white/60 bg-white/85 p-5 shadow-[0_20px_40px_rgba(15,23,42,0.06)]"
+            className="overflow-hidden rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition hover:shadow-[0_8px_18px_rgba(15,23,42,0.12)]"
           >
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <Link
-                href={`/r/${post.communitySlug}`}
-                className="text-xs uppercase tracking-[0.18em] text-[color:var(--muted)] transition hover:text-[color:var(--foreground)]"
-              >
-                {post.communityTitle}
-              </Link>
-              <span className="text-xs text-[color:var(--muted)]">{formatDate(post.createdAt)}</span>
-            </div>
-
-            <Link href={`/post/${post.slug}`} className="group block">
-              <p className="text-base leading-relaxed text-[color:var(--foreground)] group-hover:text-[color:var(--primary)]">
-                {post.content}
-              </p>
-            </Link>
-
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Avatar imageUrl={post.userPhotoUrl} label={post.userName} />
-                <span className="text-sm text-[color:var(--muted)]">{post.userName}</span>
+            <div className="p-3.5 sm:p-4 2xl:p-5">
+              <div className="mb-2.5 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Link
+                    href={`/r/${post.communitySlug}`}
+                    className="line-clamp-1 text-[13px] font-semibold text-[color:var(--foreground)] transition hover:text-[color:var(--primary)]"
+                  >
+                    {post.communityTitle}
+                  </Link>
+                  <p className="text-[11px] leading-[1.35] text-[color:var(--muted)] 2xl:leading-[1.45]">
+                    Posted by {post.userName} · {formatDate(post.createdAt)}
+                  </p>
+                </div>
+                <span className="rounded-full border border-[color:var(--outline)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--muted)]">
+                  Public
+                </span>
               </div>
-              <div className="flex items-center gap-4 text-xs text-[color:var(--muted)]">
-                <span>{post.likesCount} likes</span>
-                <span>{post.commentsCount} comments</span>
+
+              <Link href={`/post/${post.slug}`} className="group block">
+                <p className="text-[15px] leading-[1.52] text-[color:var(--foreground)] transition group-hover:text-[color:var(--primary)] 2xl:leading-[1.65]">
+                  {post.content}
+                </p>
+              </Link>
+
+              {post.imageUrl ? (
+                <Link href={`/post/${post.slug}`} className="mt-3 block 2xl:mt-4">
+                  <div className="relative h-48 overflow-hidden rounded-xl border border-[color:var(--outline)] bg-[color:var(--background)]">
+                    <Image
+                      src={post.imageUrl}
+                      alt="Post media preview"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 640px"
+                      className="object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                </Link>
+              ) : null}
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--outline)]/80 pt-2.5 2xl:pt-3.5">
+                <div className="flex items-center gap-2">
+                  <Avatar imageUrl={post.userPhotoUrl} label={post.userName} />
+                  <span className="text-[13px] text-[color:var(--muted)]">{post.userName}</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold">
+                  <Link
+                    href={`/post/${post.slug}`}
+                    className="rounded-full border border-[color:var(--outline)] bg-[color:var(--background)] px-3 py-1.5 text-[11px] font-semibold text-[color:var(--foreground)] transition hover:border-[color:var(--primary)]"
+                  >
+                    Vote {formatCount(post.likesCount)}
+                  </Link>
+                  <Link
+                    href={`/post/${post.slug}`}
+                    className="rounded-full border border-[color:var(--outline)] bg-[color:var(--background)] px-3 py-1.5 text-[11px] font-semibold text-[color:var(--foreground)] transition hover:border-[color:var(--primary)]"
+                  >
+                    Replies {formatCount(post.commentsCount)}
+                  </Link>
+                </div>
               </div>
             </div>
           </article>

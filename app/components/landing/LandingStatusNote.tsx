@@ -9,11 +9,11 @@ export default function LandingStatusNote({ status, diagnostics }: LandingStatus
   }
 
   return (
-    <section className="rounded-3xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-      <p className="font-semibold">
+    <section className="rounded-2xl border border-amber-300/70 bg-amber-100/80 px-3.5 py-2.5 text-sm text-amber-900 sm:px-4 sm:py-3 2xl:px-5 2xl:py-3.5">
+      <p className="font-semibold leading-[1.35] 2xl:leading-[1.45]">
         {status === 'degraded' ? 'Landing is in setup mode.' : 'No public content available yet.'}
       </p>
-      <ul className="mt-2 list-disc space-y-1 pl-5">
+      <ul className="mt-2 list-disc space-y-1 pl-5 leading-[1.4] 2xl:leading-[1.5]">
         {diagnostics.map((item) => (
           <li key={item}>{item}</li>
         ))}
