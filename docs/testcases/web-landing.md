@@ -11,7 +11,7 @@
 
 ## TC-01: Landing renders with live data
 1. Open `/`.
-2. Verify sections: hero, topics, featured communities, featured posts.
+2. Verify sections: sticky top bar, composer, featured posts, community rail (desktop), insights rail (desktop).
 3. Expected: no runtime crash, cards are populated.
 
 ## TC-02: Missing env vars enters setup mode
@@ -44,6 +44,24 @@
 ## TC-04: Responsive layout
 1. Test at 375px, 768px, 1280px widths.
 2. Expected: no overlap/cut-off; cards wrap correctly.
+3. At 375px, verify bottom navigation is visible and does not block interactive controls.
+
+## TC-09: Mobile bottom navigation anchors
+1. Open `/` at 375px width.
+2. Tap `Topics`, `Pulse`, and `App` in bottom navigation.
+3. Expected: viewport jumps to `#topics`, `#pulse`, and `#downloads` sections.
+4. Tap center `+` action.
+5. Expected: viewport jumps to `#composer`.
+
+## TC-10: Dark mode toggle and persistence
+1. Open `/` and click the top-bar color mode toggle.
+2. Expected: colors switch between light and dark with readable contrast.
+3. Refresh the page.
+4. Expected: previously selected mode is preserved.
+5. Clear `finn:theme-mode` local storage key and reload.
+6. Expected: mode follows system preference.
+7. Set an explicit mode with the toggle, then change OS theme preference.
+8. Expected: explicit app selection remains unchanged until user toggles again.
 
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
