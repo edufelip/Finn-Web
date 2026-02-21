@@ -23,4 +23,9 @@
 - Every featured community/post card must resolve to existing web deep-link routes:
   - `/r/{communitySlug}` for communities (canonical)
   - `/post/{postSlug}` for posts
-- Legacy `/community/{id}` links must permanently redirect to `/r/{slug-or-id}`.
+- Legacy `/community/{id}` links must permanently redirect to canonical `/r/{communitySlug}`.
+
+## BR-07: Anonymous read, authenticated write
+- Home feed content is publicly readable through anon-safe RPCs.
+- Creating posts on web requires a valid authenticated session.
+- Post inserts must use the authenticated user id and existing post policies.

@@ -1,13 +1,10 @@
 import { APP_STORE_URL, PLAY_STORE_URL } from '../store-links';
 import { getLandingData } from '../lib/landing/get-landing-data';
 import MotionToggle from './components/MotionToggle';
-import FeaturedCommunitiesSection from './components/landing/FeaturedCommunitiesSection';
-import FeaturedPostsSection from './components/landing/FeaturedPostsSection';
 import LandingHero from './components/landing/LandingHero';
-import LandingStatusNote from './components/landing/LandingStatusNote';
-import LandingTopicStrip from './components/landing/LandingTopicStrip';
+import SocialFeedLayout from './components/social/SocialFeedLayout';
 
-export const revalidate = 120;
+export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const landingData = await getLandingData();
@@ -30,10 +27,7 @@ export default async function Home() {
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 pb-20 pt-16 md:px-12 md:pt-24">
         <LandingHero appStoreUrl={APP_STORE_URL} playStoreUrl={PLAY_STORE_URL} />
-        <LandingStatusNote status={landingData.status} diagnostics={landingData.diagnostics} />
-        <LandingTopicStrip topics={landingData.topics} />
-        <FeaturedCommunitiesSection communities={landingData.communities} />
-        <FeaturedPostsSection posts={landingData.posts} />
+        <SocialFeedLayout landingData={landingData} />
       </div>
       <MotionToggle />
     </main>

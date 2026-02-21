@@ -40,6 +40,8 @@ The landing page reads public data through RPC endpoints:
 - `get_web_featured_posts(limit_count, offset_count)`
 - `get_popular_topics(limit_count)`
 
+Anonymous users can read the feed. Creating posts from the web home feed requires authentication.
+
 See `docs/architecture/adr-0001-supabase-source-of-truth.md` for ownership details.
 
 ## Vercel
@@ -56,6 +58,6 @@ The app serves:
 
 Notes:
 - Community cards resolve to `/r/[slug]`.
-- Legacy `/community/[id]` routes are kept and permanently redirect to `/r/[slug-or-id]`.
+- Legacy `/community/[id]` routes are kept and permanently redirect to canonical `/r/[communitySlug]`.
 
 `proxy.ts` redirects `www.finnsocial.fun` to `finnsocial.fun` (except `/.well-known/*`).

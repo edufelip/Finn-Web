@@ -21,8 +21,25 @@
 - Actor: anonymous visitor
 - Trigger: open `/community/{id}` from historical links
 - Expected behavior:
-1. Route permanently redirects to `/r/{slug-or-id}`.
+1. Route permanently redirects to canonical `/r/{communitySlug}` when available.
 2. User still lands on a valid deep-link fallback page.
+
+## UC-06: Anonymous visitor sees social feed shell
+- Actor: anonymous visitor
+- Trigger: open `/`
+- Main flow:
+1. User sees social-style layout with community rail, feed column, and insights rail.
+2. User can read post cards and community/topic context.
+3. Composer remains visible but requires authentication for write actions.
+
+## UC-07: Authenticated user creates a post from web
+- Actor: authenticated user
+- Trigger: submit composer form on `/`
+- Main flow:
+1. User signs in via magic link.
+2. User selects a community and writes post content.
+3. Web inserts a new row in `public.posts` with the authenticated `user_id`.
+4. Feed refreshes after successful publish.
 
 ## UC-03: Missing or misconfigured env
 - Actor: maintainer

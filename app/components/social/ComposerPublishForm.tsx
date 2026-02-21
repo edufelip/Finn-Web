@@ -1,0 +1,76 @@
+'use client';
+
+import type { FormEvent } from 'react';
+
+type ComposerCommunity = {
+  id: number;
+  title: string;
+};
+
+type ComposerPublishFormProps = {
+  communities: ComposerCommunity[];
+  selectedCommunityId: number;
+  onCommunityChange: (value: number) => void;
+  content: string;
+  onContentChange: (value: string) => void;
+  canSubmit: boolean;
+  isSubmitting: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
+};
+
+export default function ComposerPublishForm({
+  communities,
+  selectedCommunityId,
+  onCommunityChange,
+  content,
+  onContentChange,
+  canSubmit,
+  isSubmitting,
+  onSubmit,
+}: ComposerPublishFormProps) {
+  if (!communities.length) {
+    return (
+      <p className="text-sm text-[color:var(--muted)]">
+        No communities are available yet. Create a community first to publish posts.
+      </p>
+    );
+  }
+
+  return (
+    <form className="space-y-3" onSubmit={onSubmit}>
+      <label className="block text-sm text-[color:var(--foreground)]">
+        Community
+        <select
+          value={selectedCommunityId}
+          onChange={(event) => onCommunityChange(Number(event.target.value))}
+          className="mt-2 w-full rounded-xl border border-[color:var(--outline)] bg-white px-3 py-2 text-sm text-[color:var(--foreground)] outline-none focus:border-[color:var(--primary)]"
+        >
+          {communities.map((community) => (
+            <option key={community.id} value={community.id}>
+              {community.title}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="block text-sm text-[color:var(--foreground)]">
+        Post content
+        <textarea
+          value={content}
+          onChange={(event) => onContentChange(event.target.value)}
+          placeholder="Share something useful with the community..."
+          rows={4}
+          className="mt-2 w-full resize-y rounded-xl border border-[color:var(--outline)] bg-white px-3 py-2 text-sm text-[color:var(--foreground)] outline-none focus:border-[color:var(--primary)]"
+        />
+      </label>
+
+      <button
+        type="submit"
+        disabled={!canSubmit || isSubmitting}
+        className="rounded-full bg-[color:var(--secondary)] px-4 py-2 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        {isSubmitting ? 'Publishing...' : 'Publish post'}
+      </button>
+    </form>
+  );
+}

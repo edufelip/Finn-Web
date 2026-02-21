@@ -27,8 +27,19 @@
 
 ## TC-06: Legacy community route redirects
 1. Open `/community/{id}` directly.
-2. Verify permanent redirect to `/r/{slug-or-id}`.
+2. Verify permanent redirect to canonical `/r/{communitySlug}`.
 3. Expected: destination page renders without crash.
+
+## TC-07: Anonymous users cannot publish
+1. Open `/` in a browser without active session.
+2. Locate composer card.
+3. Expected: sign-in prompt is shown and publish form is not available.
+
+## TC-08: Authenticated users can publish
+1. Sign in through composer magic link flow.
+2. Select a community and enter valid content (>= 3 chars).
+3. Submit form.
+4. Expected: insert succeeds and feed refreshes without runtime errors.
 
 ## TC-04: Responsive layout
 1. Test at 375px, 768px, 1280px widths.
