@@ -1,14 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ThemeToggle from '../ThemeToggle';
+import ToolbarSearchForm from './ToolbarSearchForm';
 import { brand } from '../../../brand';
 
 type LandingHeroProps = {
   appStoreUrl: string;
   playStoreUrl: string;
+  searchQuery: string;
 };
 
-export default function LandingHero({ appStoreUrl, playStoreUrl }: LandingHeroProps) {
+export default function LandingHero({ appStoreUrl, playStoreUrl, searchQuery }: LandingHeroProps) {
   const primaryStoreUrl = appStoreUrl || playStoreUrl;
 
   return (
@@ -33,16 +35,17 @@ export default function LandingHero({ appStoreUrl, playStoreUrl }: LandingHeroPr
           </Link>
         </div>
 
-        <label className="relative hidden w-full max-w-lg md:block">
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[color:var(--muted)]">
-            Search
-          </span>
-          <input
-            type="text"
-            placeholder="Find communities, topics, and posts"
-            className="h-10 w-full rounded-full border border-transparent bg-[color:var(--background)] pl-24 pr-4 text-[13px] text-[color:var(--foreground)] shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] outline-none transition placeholder:text-[color:var(--muted)]/80 focus:border-[color:var(--primary)] focus:bg-[color:var(--surface)]"
-          />
-        </label>
+        <div className="hidden w-full max-w-lg items-center gap-2 md:flex">
+          <ToolbarSearchForm initialQuery={searchQuery} />
+          {searchQuery ? (
+            <Link
+              href="/"
+              className="shrink-0 rounded-full border border-[color:var(--outline)] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--muted)] transition hover:border-[color:var(--primary)] hover:text-[color:var(--foreground)]"
+            >
+              Clear
+            </Link>
+          ) : null}
+        </div>
 
         <div className="flex items-center gap-1.5">
           <a

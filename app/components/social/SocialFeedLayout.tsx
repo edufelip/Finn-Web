@@ -1,5 +1,6 @@
 import FeaturedPostsSection from '../landing/FeaturedPostsSection';
 import type { LandingData } from '../../../lib/landing/types';
+import Link from 'next/link';
 import CommunityRail from './CommunityRail';
 import FeedInsightsRail from './FeedInsightsRail';
 import PostComposerCard from './PostComposerCard';
@@ -8,12 +9,14 @@ type SocialFeedLayoutProps = {
   landingData: LandingData;
   appStoreUrl: string;
   playStoreUrl: string;
+  searchQuery: string;
 };
 
 export default function SocialFeedLayout({
   landingData,
   appStoreUrl,
   playStoreUrl,
+  searchQuery,
 }: SocialFeedLayoutProps) {
   return (
     <section className="grid grid-cols-1 gap-5 md:grid-cols-12 lg:gap-6">
@@ -24,13 +27,38 @@ export default function SocialFeedLayout({
       </div>
 
       <div className="space-y-4 md:col-span-9 lg:col-span-6 xl:col-span-7">
+        {searchQuery ? (
+          <section className="rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.08)] sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--muted)]">
+                  Search results
+                </p>
+                <p className="text-sm text-[color:var(--foreground)]">
+                  Showing results for <span className="font-semibold">&quot;{searchQuery}&quot;</span>.
+                </p>
+                <p className="text-xs text-[color:var(--muted)]">
+                  {landingData.posts.length} posts · {landingData.communities.length} communities ·{' '}
+                  {landingData.topics.length} topics
+                </p>
+              </div>
+              <Link
+                href="/"
+                className="rounded-full border border-[color:var(--outline)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--muted)] transition hover:border-[color:var(--primary)] hover:text-[color:var(--foreground)]"
+              >
+                Clear
+              </Link>
+            </div>
+          </section>
+        ) : null}
+
         <PostComposerCard
           communities={landingData.communities.map((community) => ({
             id: community.id,
             title: community.title,
           }))}
         />
-        <FeaturedPostsSection posts={landingData.posts} />
+        <FeaturedPostsSection posts={landingData.posts} searchQuery={searchQuery} />
       </div>
 
       <div className="md:col-span-12 lg:col-span-3">

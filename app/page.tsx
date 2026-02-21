@@ -1,4 +1,5 @@
 import { APP_STORE_URL, PLAY_STORE_URL } from '../store-links';
+import { filterLandingDataByQuery, normalizeSearchQuery } from '../lib/landing/filter-landing-data';
 import { getLandingData } from '../lib/landing/get-landing-data';
 import Link from 'next/link';
 import LandingHero from './components/landing/LandingHero';
@@ -6,8 +7,17 @@ import SocialFeedLayout from './components/social/SocialFeedLayout';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Home() {
+type HomePageProps = {
+  searchParams?: Promise<{
+    q?: string | string[];
+  }>;
+};
+
+export default async function Home({ searchParams }: HomePageProps) {
+  const resolvedSearchParams = (await searchParams) ?? {};
+  const searchQuery = normalizeSearchQuery(resolvedSearchParams.q);
   const landingData = await getLandingData();
+  const filteredLandingData = filterLandingDataByQuery(landingData, searchQuery);
 
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[color:var(--background)]">
@@ -22,12 +32,17 @@ export default async function Home() {
       </div>
 
       <div className="relative z-10">
-        <LandingHero appStoreUrl={APP_STORE_URL} playStoreUrl={PLAY_STORE_URL} />
+        <LandingHero
+          appStoreUrl={APP_STORE_URL}
+          playStoreUrl={PLAY_STORE_URL}
+          searchQuery={searchQuery}
+        />
         <div className="mx-auto w-full max-w-[100rem] px-4 pb-24 pt-5 sm:px-6 lg:pt-7">
           <SocialFeedLayout
-            landingData={landingData}
+            landingData={filteredLandingData}
             appStoreUrl={APP_STORE_URL}
             playStoreUrl={PLAY_STORE_URL}
+            searchQuery={searchQuery}
           />
         </div>
       </div>
