@@ -14,6 +14,7 @@ Use this checklist in `~/Documents/hybrid/finn/supabase`.
 4. Update/introduce RPC contracts consumed by web:
 - `get_web_featured_communities(limit_count)` returns `slug`.
 - `get_web_featured_posts(limit_count, offset_count)` returns `slug` and `community_slug`.
+- `get_web_community_slug(community_id)` returns canonical community slug for legacy redirects.
 5. Verify RLS allows anon-safe reads for returned slug fields.
 
 ## Contract Expectations from Web
