@@ -48,6 +48,15 @@
 2. Selected mode persists for subsequent visits in local storage.
 3. If no explicit selection exists, landing follows system theme preference.
 
+## UC-10: Visitor searches from top toolbar
+- Actor: anonymous or authenticated visitor
+- Trigger: submit query in top toolbar search input
+- Main flow:
+1. User types a search query and submits.
+2. Landing reloads with `?q=<query>` and filters communities, posts, and topics.
+3. Search summary appears with matched counts and clear action.
+4. If no posts match, feed shows an empty-state message for posts.
+
 ## UC-07: Authenticated user creates a post from web
 - Actor: authenticated user
 - Trigger: submit composer form on `/`

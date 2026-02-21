@@ -63,6 +63,19 @@
 7. Set an explicit mode with the toggle, then change OS theme preference.
 8. Expected: explicit app selection remains unchanged until user toggles again.
 
+## TC-11: Toolbar search filters landing content
+1. Open `/`.
+2. Enter a query in top toolbar search and submit.
+3. Expected: URL includes `?q=<query>`.
+4. Expected: search summary card appears and shows matched counts for posts/communities/topics.
+5. Expected: feed cards and side rails reflect filtered datasets.
+
+## TC-12: Search clear and empty state
+1. Open `/` with `?q=<query-that-has-no-post-match>`.
+2. Expected: posts section shows “No posts match” empty state.
+3. Click `Clear` in toolbar or summary card.
+4. Expected: URL returns to `/` and full landing dataset is restored.
+
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
 2. Expected: no app-introduced hydration mismatch warnings.

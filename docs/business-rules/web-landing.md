@@ -42,3 +42,11 @@
 - Landing must support both light and dark themes.
 - Theme toggle state persists client-side; default behavior follows system preference.
 - Both themes must consume Finn brand tokens, not hardcoded third-party palette values.
+
+## BR-11: Search query filtering
+- Toolbar search uses query param `q` and must be bookmark/share friendly.
+- Search filtering is case-insensitive and matches across:
+  - communities: title, slug, description, topic label
+  - posts: content, community title/slug, user name
+  - topics: label
+- Search must not change backend RPC contracts; filtering is applied to fetched landing payload.
