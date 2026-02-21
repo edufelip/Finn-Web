@@ -6,7 +6,7 @@
 - Deep-link fallback routes live in `app/post/[id]/page.tsx` and `app/community/[id]/page.tsx`.
 - Core config/constants live at the repo root (`next.config.ts`, `proxy.ts`, `brand.ts`, `store-links.ts`).
 - Static files are in `public/`, including app-link files in `public/.well-known/`.
-- Pertinent Supabase migration files are under `~/Documents/hybrid/finn/supabase`.
+- All Supabase-related migration files are in `~/Documents/hybrid/finn/supabase`.
 
 ## Build, Test, and Development Commands
 - `npm ci`: install dependencies from `package-lock.json` (Node 20+, npm 10+).

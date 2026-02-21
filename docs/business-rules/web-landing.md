@@ -14,7 +14,7 @@
 
 ## BR-04: Contract-first data access
 - Web landing reads through RPC contracts, not direct table coupling.
-- Contract changes require migration updates in `../../hybrid/finn/supabase/migrations`.
+- Contract changes require migration updates in `~/Documents/hybrid/finn/supabase`.
 
 ## BR-05: Graceful degradation
 - If env or RPC setup is missing, landing must still render and expose app store CTAs.
@@ -29,3 +29,16 @@
 - Home feed content is publicly readable through anon-safe RPCs.
 - Creating posts on web requires a valid authenticated session.
 - Post inserts must use the authenticated user id and existing post policies.
+
+## BR-08: Feed-first information hierarchy
+- Landing opens directly on feed interactions (top bar + composer + post stream), not a large hero block.
+- Sticky navigation elements must not obstruct primary content on desktop or mobile.
+
+## BR-09: Responsive navigation continuity
+- Desktop must expose top bar plus side rails.
+- Mobile must expose bottom navigation with functional section anchors.
+
+## BR-10: Theme consistency
+- Landing must support both light and dark themes.
+- Theme toggle state persists client-side; default behavior follows system preference.
+- Both themes must consume Finn brand tokens, not hardcoded third-party palette values.

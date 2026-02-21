@@ -28,9 +28,25 @@
 - Actor: anonymous visitor
 - Trigger: open `/`
 - Main flow:
-1. User sees social-style layout with community rail, feed column, and insights rail.
+1. User sees feed-first layout with sticky top bar, community rail, feed column, and insights rail.
 2. User can read post cards and community/topic context.
 3. Composer remains visible but requires authentication for write actions.
+
+## UC-08: Mobile visitor navigates feed shell
+- Actor: anonymous visitor
+- Trigger: open `/` on small viewport
+- Main flow:
+1. User sees feed-first layout with mobile bottom navigation.
+2. User can jump to key sections (`#topics`, `#composer`, `#pulse`, `#downloads`).
+3. Feed content remains readable with no blocked controls.
+
+## UC-09: Visitor switches color mode
+- Actor: anonymous or authenticated visitor
+- Trigger: press color mode toggle in top bar
+- Main flow:
+1. User toggles between light and dark mode.
+2. Selected mode persists for subsequent visits in local storage.
+3. If no explicit selection exists, landing follows system theme preference.
 
 ## UC-07: Authenticated user creates a post from web
 - Actor: authenticated user
