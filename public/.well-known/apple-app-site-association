@@ -4,11 +4,11 @@
     "details": [
       {
         "appID": "L4N9Z3Z82V.com.edufelip.finn",
-        "paths": ["/post/*", "/community/*"]
+        "paths": ["/post/*", "/community/*", "/r/*"]
       },
       {
         "appID": "L4N9Z3Z82V.com.edufelip.finn.dev",
-        "paths": ["/post/*", "/community/*"]
+        "paths": ["/post/*", "/community/*", "/r/*"]
       }
     ]
   }

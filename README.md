@@ -1,6 +1,6 @@
 # Finn Web
 
-Standalone Next.js web project for Finn landing page and deep-link fallback routes.
+Standalone Next.js web project for Finn content landing page and deep-link fallback routes.
 
 ## Requirements
 - Node 20+
@@ -13,6 +13,13 @@ npm run dev
 ```
 
 Open http://localhost:3000.
+
+## Supabase Environment
+Copy `.env.example` to `.env.local` and set:
+- `NEXT_PUBLIC_SUPABASE_URL` (from mobile repo `EXPO_PUBLIC_SUPABASE_URL`)
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (from mobile repo `EXPO_PUBLIC_SUPABASE_ANON_KEY`)
+
+Supabase schema/migrations remain owned by `../../hybrid/finn/supabase`.
 
 ## Store Link Constants
 Store URLs are project constants in `store-links.ts`:
@@ -27,6 +34,14 @@ If these values are empty, store badges render in disabled state.
 - `npm run build`
 - `npm run start`
 
+## Landing Data Contract
+The landing page reads public data through RPC endpoints:
+- `get_web_featured_communities(limit_count)`
+- `get_web_featured_posts(limit_count, offset_count)`
+- `get_popular_topics(limit_count)`
+
+See `docs/architecture/adr-0001-supabase-source-of-truth.md` for ownership details.
+
 ## Vercel
 - Import this repository in Vercel.
 - Set the production domain to `finnsocial.fun` and add `www.finnsocial.fun`.
@@ -35,7 +50,12 @@ If these values are empty, store badges render in disabled state.
 The app serves:
 - `/.well-known/apple-app-site-association`
 - `/.well-known/assetlinks.json`
-- `/post/[id]`
+- `/post/[id-or-slug-token]`
+- `/r/[slug]` (canonical community route)
 - `/community/[id]`
+
+Notes:
+- Community cards resolve to `/r/[slug]`.
+- Legacy `/community/[id]` routes are kept and permanently redirect to `/r/[slug-or-id]`.
 
 `proxy.ts` redirects `www.finnsocial.fun` to `finnsocial.fun` (except `/.well-known/*`).

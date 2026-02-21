@@ -1,0 +1,41 @@
+# Web Landing Use Cases
+
+## UC-01: Anonymous visitor views featured communities
+- Actor: anonymous visitor
+- Trigger: open `/`
+- Precondition: Supabase anon key configured
+- Main flow:
+1. Web calls `get_web_featured_communities(limit_count)`.
+2. UI renders community cards with title, description, counts, and topic.
+3. User can click to canonical `/r/{communitySlug}` deep-link fallback page.
+
+## UC-02: Anonymous visitor views featured posts
+- Actor: anonymous visitor
+- Trigger: open `/`
+- Main flow:
+1. Web calls `get_web_featured_posts(limit_count, offset_count)`.
+2. UI renders post excerpt, author, community, likes, and comments.
+3. User can click to `/post/{postSlug}` deep-link fallback page.
+
+## UC-05: Legacy community links remain valid
+- Actor: anonymous visitor
+- Trigger: open `/community/{id}` from historical links
+- Expected behavior:
+1. Route permanently redirects to `/r/{slug-or-id}`.
+2. User still lands on a valid deep-link fallback page.
+
+## UC-03: Missing or misconfigured env
+- Actor: maintainer
+- Trigger: deploy or run app without Supabase env vars
+- Expected behavior:
+1. Landing does not crash.
+2. UI shows setup-mode notice.
+3. Maintainer adds `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+## UC-04: RPC returns empty dataset
+- Actor: anonymous visitor
+- Trigger: open `/` when no public content is available
+- Expected behavior:
+1. Landing loads successfully.
+2. Empty-state note is shown.
+3. Store CTAs remain accessible.

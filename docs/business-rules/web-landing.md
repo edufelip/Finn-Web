@@ -1,0 +1,26 @@
+# Web Landing Business Rules
+
+## BR-01: Public safety filter
+- Landing data must include only public-safe content.
+- Exclude moderated-out, globally banned, and community-banned content.
+
+## BR-02: Approved posts only
+- Featured posts must use approved content only.
+- Pending/rejected posts must never appear to anonymous visitors.
+
+## BR-03: Deterministic ranking
+- Featured communities are ranked by engagement and recency signals.
+- Featured posts are ranked by likes/comments and recency.
+
+## BR-04: Contract-first data access
+- Web landing reads through RPC contracts, not direct table coupling.
+- Contract changes require migration updates in `../../hybrid/finn/supabase/migrations`.
+
+## BR-05: Graceful degradation
+- If env or RPC setup is missing, landing must still render and expose app store CTAs.
+
+## BR-06: Deep-link continuity
+- Every featured community/post card must resolve to existing web deep-link routes:
+  - `/r/{communitySlug}` for communities (canonical)
+  - `/post/{postSlug}` for posts
+- Legacy `/community/{id}` links must permanently redirect to `/r/{slug-or-id}`.
