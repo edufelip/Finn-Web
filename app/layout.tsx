@@ -56,6 +56,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
+        suppressHydrationWarning
         style={brandCssVars}
         className={`${displayFont.variable} ${bodyFont.variable} antialiased`}
       >
