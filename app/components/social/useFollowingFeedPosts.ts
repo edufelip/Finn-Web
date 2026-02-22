@@ -10,6 +10,7 @@ type UseFollowingFeedPostsInput = {
   client: SupabaseClient | null;
   isAuthenticated: boolean;
   currentUserId: string | null;
+  reloadToken?: number;
 };
 
 type UseFollowingFeedPostsResult = {
@@ -24,6 +25,7 @@ export function useFollowingFeedPosts({
   client,
   isAuthenticated,
   currentUserId,
+  reloadToken = 0,
 }: UseFollowingFeedPostsInput): UseFollowingFeedPostsResult {
   const [posts, setPosts] = useState<LandingPost[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -69,7 +71,7 @@ export function useFollowingFeedPosts({
     return () => {
       active = false;
     };
-  }, [client, currentUserId, isAuthenticated]);
+  }, [client, currentUserId, isAuthenticated, reloadToken]);
 
   return useMemo(() => {
     const canRead = Boolean(client && isAuthenticated && currentUserId);

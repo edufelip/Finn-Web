@@ -6,7 +6,9 @@ import { useEffect, useMemo } from 'react';
 import FeaturedPostsSection from '../landing/FeaturedPostsSection';
 import { useLandingAuth } from '../auth/LandingAuthProvider';
 import type { LandingFeedScope } from '../../../lib/landing/feed-scope';
+import { resolveEffectiveLandingFeedScope } from '../../../lib/landing/feed-scope';
 import { filterLandingPostsByQuery } from '../../../lib/landing/filter-landing-posts';
+import type { LandingOptimisticPost } from '../../../lib/landing/optimistic-publish';
 import { buildLandingFeedHref, sortLandingPosts } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPost } from '../../../lib/landing/types';
@@ -18,21 +20,22 @@ type LandingFeedSectionProps = {
   searchQuery: string;
   sortMode: LandingPostSortMode;
   initialFeedScope: LandingFeedScope | null;
+  optimisticPostsByScope: Record<LandingFeedScope, LandingOptimisticPost[]>;
+  followingFeedReloadToken: number;
+  onPruneOptimisticPosts: (feedScope: LandingFeedScope, clientIds: string[]) => void;
 };
 
-function resolveEffectiveFeedScope(
-  initialFeedScope: LandingFeedScope | null,
-  isAuthenticated: boolean
-): LandingFeedScope {
-  if (isAuthenticated) {
-    return initialFeedScope ?? 'following';
-  }
-
-  if (initialFeedScope === 'following') {
-    return 'explore';
-  }
-
-  return initialFeedScope ?? 'explore';
+function mergeFeedPosts(
+  canonicalPosts: LandingPost[],
+  optimisticPosts: LandingOptimisticPost[]
+): Array<LandingPost | LandingOptimisticPost> {
+  const committedOptimisticIds = new Set(
+    optimisticPosts
+      .filter((post) => post.optimisticStatus === 'committed')
+      .map((post) => post.id)
+  );
+  const dedupedCanonicalPosts = canonicalPosts.filter((post) => !committedOptimisticIds.has(post.id));
+  return [...optimisticPosts, ...dedupedCanonicalPosts];
 }
 
 export default function LandingFeedSection({
@@ -40,6 +43,9 @@ export default function LandingFeedSection({
   searchQuery,
   sortMode,
   initialFeedScope,
+  optimisticPostsByScope,
+  followingFeedReloadToken,
+  onPruneOptimisticPosts,
 }: LandingFeedSectionProps) {
   const router = useRouter();
   const { auth } = useLandingAuth();
@@ -47,10 +53,11 @@ export default function LandingFeedSection({
     client: auth.client,
     isAuthenticated: auth.isAuthenticated,
     currentUserId: auth.session?.user?.id ?? null,
+    reloadToken: followingFeedReloadToken,
   });
 
   const effectiveFeedScope = useMemo(
-    () => resolveEffectiveFeedScope(initialFeedScope, auth.isAuthenticated),
+    () => resolveEffectiveLandingFeedScope({ initialFeedScope, isAuthenticated: auth.isAuthenticated }),
     [auth.isAuthenticated, initialFeedScope]
   );
 
@@ -76,9 +83,38 @@ export default function LandingFeedSection({
   }, [followingFeed.posts, searchQuery, sortMode]);
 
   const isFollowingMode = effectiveFeedScope === 'following' && auth.isAuthenticated;
-  const canRenderPosts = !isFollowingMode || (!followingFeed.isLoading && !followingFeed.errorMessage);
+  const canonicalPosts = isFollowingMode ? sortedFollowingPosts : featuredPosts;
+  const reconcileSourcePosts = isFollowingMode ? followingFeed.posts : featuredPosts;
+  const activeOptimisticPosts = optimisticPostsByScope[effectiveFeedScope];
+  const hasOptimisticPosts = activeOptimisticPosts.length > 0;
+  const mergedPosts = useMemo(
+    () => mergeFeedPosts(canonicalPosts, activeOptimisticPosts),
+    [activeOptimisticPosts, canonicalPosts]
+  );
+  const canRenderPosts = hasOptimisticPosts || !isFollowingMode || (!followingFeed.isLoading && !followingFeed.errorMessage);
 
-  if (isFollowingMode && !followingFeed.isLoading && !followingFeed.errorMessage && !sortedFollowingPosts.length) {
+  useEffect(() => {
+    if (!activeOptimisticPosts.length || !reconcileSourcePosts.length) {
+      return;
+    }
+
+    const canonicalIds = new Set(reconcileSourcePosts.map((post) => post.id));
+    const reconciledClientIds = activeOptimisticPosts
+      .filter((post) => post.optimisticStatus === 'committed' && canonicalIds.has(post.id))
+      .map((post) => post.clientId);
+
+    if (reconciledClientIds.length) {
+      onPruneOptimisticPosts(effectiveFeedScope, reconciledClientIds);
+    }
+  }, [activeOptimisticPosts, effectiveFeedScope, onPruneOptimisticPosts, reconcileSourcePosts]);
+
+  if (
+    isFollowingMode &&
+    !hasOptimisticPosts &&
+    !followingFeed.isLoading &&
+    !followingFeed.errorMessage &&
+    !sortedFollowingPosts.length
+  ) {
     return (
       <section className="space-y-3.5">
         <FeedScopeTabs activeScope={effectiveFeedScope} searchQuery={searchQuery} sortMode={sortMode} />
@@ -108,7 +144,7 @@ export default function LandingFeedSection({
         <FeedScopeTabs activeScope={effectiveFeedScope} searchQuery={searchQuery} sortMode={sortMode} />
       ) : null}
 
-      {isFollowingMode && followingFeed.isLoading ? (
+      {isFollowingMode && followingFeed.isLoading && !hasOptimisticPosts ? (
         <section className="rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
           <p className="text-sm text-[color:var(--muted)]">Loading followed-community posts...</p>
         </section>
@@ -123,7 +159,7 @@ export default function LandingFeedSection({
 
       {canRenderPosts ? (
         <FeaturedPostsSection
-          posts={isFollowingMode ? sortedFollowingPosts : featuredPosts}
+          posts={mergedPosts}
           searchQuery={searchQuery}
           sortMode={sortMode}
           feedScope={feedScopeForLinks}

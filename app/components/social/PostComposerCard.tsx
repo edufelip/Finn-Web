@@ -2,13 +2,15 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
 import { useLandingAuth } from '../auth/LandingAuthProvider';
+import type { LandingFeedScope } from '../../../lib/landing/feed-scope';
+import type { OptimisticPersistedPost, OptimisticPublishDraft } from '../../../lib/landing/optimistic-publish';
 import ComposerAuthenticatedPanel from './ComposerAuthenticatedPanel';
 import ComposerCardHeader from './ComposerCardHeader';
 import ComposerToneChips from './ComposerToneChips';
 import { deriveComposerGuidance } from './composer-guidance';
 import { useFollowCommunity } from './useFollowCommunity';
+import { usePublishDiscussion } from './usePublishDiscussion';
 import { usePostingCommunities } from './usePostingCommunities';
 
 type ComposerCommunity = {
@@ -18,6 +20,15 @@ type ComposerCommunity = {
 
 type PostComposerCardProps = {
   communities: ComposerCommunity[];
+  activeFeedScope: LandingFeedScope;
+  onOptimisticCreate: (draft: OptimisticPublishDraft) => string;
+  onOptimisticCommit: (clientId: string, persistedPost: OptimisticPersistedPost) => void;
+  onOptimisticRollback: (clientId: string) => void;
+  onBackgroundReconcile: (input: {
+    feedScope: LandingFeedScope;
+    clientId: string;
+    persistedPostId: number | null;
+  }) => void;
 };
 
 type SubmitState = {
@@ -25,8 +36,14 @@ type SubmitState = {
   message: string;
 };
 
-export default function PostComposerCard({ communities }: PostComposerCardProps) {
-  const router = useRouter();
+export default function PostComposerCard({
+  communities,
+  activeFeedScope,
+  onOptimisticCreate,
+  onOptimisticCommit,
+  onOptimisticRollback,
+  onBackgroundReconcile,
+}: PostComposerCardProps) {
   const { auth, openAuthModal } = useLandingAuth();
   const [content, setContent] = useState('');
   const [submitState, setSubmitState] = useState<SubmitState>({ status: 'idle', message: '' });
@@ -40,6 +57,16 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
   const follow = useFollowCommunity({
     client: auth.client,
     userId: auth.session?.user?.id ?? null,
+  });
+  const { publishDiscussion } = usePublishDiscussion({
+    client: auth.client,
+    session: auth.session,
+    fallbackDisplayName: auth.displayName,
+    activeFeedScope,
+    onOptimisticCreate,
+    onOptimisticCommit,
+    onOptimisticRollback,
+    onBackgroundReconcile,
   });
   const composerGuidance = useMemo(
     () =>
@@ -81,28 +108,41 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
-      const currentUserId = auth.session?.user?.id;
-      if (!auth.client || !canSubmit || !currentUserId) {
+      if (!canSubmit) {
+        return;
+      }
+
+      const selectedCommunity =
+        postingCommunities.availableCommunities.find(
+          (community) => community.id === postingCommunities.effectiveCommunityId
+        ) ?? communities.find((community) => community.id === postingCommunities.effectiveCommunityId);
+
+      if (!selectedCommunity) {
+        setSubmitState({ status: 'error', message: 'Select a community to publish.' });
         return;
       }
 
       setSubmitState({ status: 'pending', message: 'Publishing your discussion...' });
-      const { error } = await auth.client.from('posts').insert({
-        content: content.trim(),
-        community_id: postingCommunities.effectiveCommunityId,
-        user_id: currentUserId,
+      const result = await publishDiscussion({
+        content,
+        selectedCommunity,
       });
-
-      if (error) {
-        setSubmitState({ status: 'error', message: error.message });
+      if (result.ok) {
+        setContent('');
+        setSubmitState({ status: 'success', message: result.message });
         return;
       }
 
-      setContent('');
-      setSubmitState({ status: 'success', message: 'Discussion published. Refreshing feed...' });
-      router.refresh();
+      setSubmitState({ status: 'error', message: result.message });
     },
-    [auth.client, auth.session?.user?.id, canSubmit, content, postingCommunities.effectiveCommunityId, router]
+    [
+      canSubmit,
+      communities,
+      content,
+      publishDiscussion,
+      postingCommunities.availableCommunities,
+      postingCommunities.effectiveCommunityId,
+    ]
   );
 
   return (

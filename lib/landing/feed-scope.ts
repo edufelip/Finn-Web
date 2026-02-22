@@ -44,3 +44,23 @@ export function resolveLandingFeedScope({
 
   return isAuthenticated ? DEFAULT_AUTHENTICATED_SCOPE : DEFAULT_ANONYMOUS_SCOPE;
 }
+
+type ResolveEffectiveLandingFeedScopeInput = {
+  initialFeedScope: LandingFeedScope | null;
+  isAuthenticated: boolean;
+};
+
+export function resolveEffectiveLandingFeedScope({
+  initialFeedScope,
+  isAuthenticated,
+}: ResolveEffectiveLandingFeedScopeInput): LandingFeedScope {
+  if (isAuthenticated) {
+    return initialFeedScope ?? DEFAULT_AUTHENTICATED_SCOPE;
+  }
+
+  if (initialFeedScope === 'following') {
+    return DEFAULT_ANONYMOUS_SCOPE;
+  }
+
+  return initialFeedScope ?? DEFAULT_ANONYMOUS_SCOPE;
+}

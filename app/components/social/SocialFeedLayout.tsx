@@ -5,8 +5,7 @@ import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-post
 import Link from 'next/link';
 import CommunityRail from './CommunityRail';
 import FeedInsightsRail from './FeedInsightsRail';
-import LandingFeedSection from './LandingFeedSection';
-import PostComposerCard from './PostComposerCard';
+import FeedColumnController from './FeedColumnController';
 
 type SocialFeedLayoutProps = {
   landingData: LandingData;
@@ -65,14 +64,12 @@ export default function SocialFeedLayout({
           </section>
         ) : null}
 
-        <PostComposerCard
+        <FeedColumnController
+          featuredPosts={landingData.posts}
           communities={landingData.communities.map((community) => ({
             id: community.id,
             title: community.title,
           }))}
-        />
-        <LandingFeedSection
-          featuredPosts={landingData.posts}
           searchQuery={searchQuery}
           sortMode={sortMode}
           initialFeedScope={feedScope}
