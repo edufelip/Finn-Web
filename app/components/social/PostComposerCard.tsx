@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import ComposerAuthPrompt from './ComposerAuthPrompt';
 import ComposerPublishForm from './ComposerPublishForm';
 import { useComposerAuth } from './useComposerAuth';
 import { usePostingCommunities } from './usePostingCommunities';
@@ -25,29 +24,21 @@ type SubmitState = {
 export default function PostComposerCard({ communities }: PostComposerCardProps) {
   const router = useRouter();
   const auth = useComposerAuth();
-  const [email, setEmail] = useState('');
   const [content, setContent] = useState('');
   const [submitState, setSubmitState] = useState<SubmitState>({ status: 'idle', message: '' });
   const postingCommunities = usePostingCommunities({
     client: auth.client,
     isAuthenticated: auth.isAuthenticated,
+    currentUserId: auth.session?.user?.id ?? null,
     seedCommunities: communities,
   });
 
   const canSubmit =
     auth.isAuthenticated &&
     content.trim().length >= 3 &&
+    !postingCommunities.isLoadingCommunities &&
     postingCommunities.effectiveCommunityId > 0 &&
     postingCommunities.availableCommunities.length > 0;
-
-  const handleMagicLinkSignIn = async () => {
-    setSubmitState({ status: 'pending', message: 'Sending sign-in link...' });
-    const result = await auth.sendMagicLink(email);
-    setSubmitState({
-      status: result.ok ? 'success' : 'error',
-      message: result.message,
-    });
-  };
 
   const handleSignOut = async () => {
     await auth.signOut();
@@ -61,7 +52,7 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
       return;
     }
 
-    setSubmitState({ status: 'pending', message: 'Publishing your post...' });
+    setSubmitState({ status: 'pending', message: 'Publishing your discussion...' });
     const { error } = await auth.client.from('posts').insert({
       content: content.trim(),
       community_id: postingCommunities.effectiveCommunityId,
@@ -74,7 +65,7 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
     }
 
     setContent('');
-    setSubmitState({ status: 'success', message: 'Post published. Refreshing feed...' });
+    setSubmitState({ status: 'success', message: 'Discussion published. Refreshing feed...' });
     router.refresh();
   };
 
@@ -95,7 +86,7 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
             <p className="mt-0.5 text-xs leading-[1.35] text-[color:var(--muted)] 2xl:leading-[1.45]">
               {auth.isAuthenticated
                 ? `Signed in as ${auth.displayName}.`
-                : 'Read is public. Writing requires authentication.'}
+                : 'Sign in to start a discussion.'}
             </p>
           </div>
         </div>
@@ -126,24 +117,25 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
         <p className="mt-4 text-sm text-[color:var(--muted)]">Loading authentication status...</p>
       ) : null}
 
-      {!auth.isLoadingAuth && !auth.isAuthenticated ? (
-        <div className="mt-3.5 rounded-xl border border-[color:var(--outline)] bg-[color:var(--background)] p-2.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] sm:p-3 2xl:p-3.5">
-          <ComposerAuthPrompt email={email} onEmailChange={setEmail} onSendMagicLink={handleMagicLinkSignIn} />
-        </div>
-      ) : null}
-
       {!auth.isLoadingAuth && auth.isAuthenticated ? (
         <div className="mt-4">
-          <ComposerPublishForm
-            communities={postingCommunities.availableCommunities}
-            selectedCommunityId={postingCommunities.effectiveCommunityId}
-            onCommunityChange={postingCommunities.setSelectedCommunityId}
-            content={content}
-            onContentChange={setContent}
-            canSubmit={canSubmit}
-            isSubmitting={submitState.status === 'pending'}
-            onSubmit={handleSubmit}
-          />
+          {postingCommunities.isLoadingCommunities ? (
+            <p className="text-sm text-[color:var(--muted)]">Loading your followed communities...</p>
+          ) : postingCommunities.loadError ? (
+            <p className="text-sm text-rose-600">{postingCommunities.loadError}</p>
+          ) : (
+            <ComposerPublishForm
+              communities={postingCommunities.availableCommunities}
+              selectedCommunityId={postingCommunities.effectiveCommunityId}
+              onCommunityChange={postingCommunities.setSelectedCommunityId}
+              content={content}
+              onContentChange={setContent}
+              canSubmit={canSubmit}
+              isSubmitting={submitState.status === 'pending'}
+              onSubmit={handleSubmit}
+              emptyStateMessage="Follow at least one community to start a discussion."
+            />
+          )}
         </div>
       ) : null}
 

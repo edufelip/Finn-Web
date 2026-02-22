@@ -16,6 +16,7 @@ type ComposerPublishFormProps = {
   canSubmit: boolean;
   isSubmitting: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
+  emptyStateMessage: string;
 };
 
 export default function ComposerPublishForm({
@@ -27,13 +28,10 @@ export default function ComposerPublishForm({
   canSubmit,
   isSubmitting,
   onSubmit,
+  emptyStateMessage,
 }: ComposerPublishFormProps) {
   if (!communities.length) {
-    return (
-      <p className="text-sm text-[color:var(--muted)]">
-        No communities are available yet. Create a community first to publish posts.
-      </p>
-    );
+    return <p className="text-sm text-[color:var(--muted)]">{emptyStateMessage}</p>;
   }
 
   return (
@@ -54,11 +52,11 @@ export default function ComposerPublishForm({
       </label>
 
       <label className="block text-[13px] font-medium text-[color:var(--foreground)]">
-        Post content
+        Discussion
         <textarea
           value={content}
           onChange={(event) => onContentChange(event.target.value)}
-          placeholder="Share something useful with the community..."
+          placeholder="Share something useful with this community..."
           rows={4}
           className="mt-2 w-full resize-y rounded-xl border border-[color:var(--outline)] bg-[color:var(--surface)] px-3 py-2 text-[13px] leading-relaxed text-[color:var(--foreground)] outline-none transition placeholder:text-[color:var(--muted)]/80 focus:border-[color:var(--primary)]"
         />
@@ -69,7 +67,7 @@ export default function ComposerPublishForm({
         disabled={!canSubmit || isSubmitting}
         className="rounded-full bg-[color:var(--secondary)] px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {isSubmitting ? 'Publishing...' : 'Publish post'}
+        {isSubmitting ? 'Publishing...' : 'Publish discussion'}
       </button>
     </form>
   );
