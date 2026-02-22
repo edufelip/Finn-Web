@@ -157,6 +157,21 @@
 1. While signed out, open `/?feed=following`.
 2. Expected: landing coerces to `feed=explore` and no following-only data is requested.
 
+## TC-24: Composer inline requirements are visible and live
+1. Sign in and open `/`.
+2. Scroll to composer publish form (must have at least one followed community).
+3. Expected: inline requirement list is visible near textarea and includes:
+   - minimum 3 characters
+   - community selected
+   - posting policy reminder
+4. Clear discussion text.
+5. Expected: minimum length requirement shows incomplete state and publish button is disabled.
+6. Enter at least 3 non-whitespace characters.
+7. Expected: minimum length requirement turns complete.
+8. Change community selection.
+9. Expected: community + posting policy requirements remain complete only for valid followed community options.
+10. Expected: publish button is enabled only when all requirement items are complete.
+
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
 2. Expected: no app-introduced hydration mismatch warnings.

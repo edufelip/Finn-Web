@@ -107,6 +107,17 @@
 4. Web inserts `public.subscriptions` and reloads followed communities.
 5. Composer transitions to publish form with selected joined community.
 
+## UC-15: Authenticated user validates publish requirements inline
+- Actor: authenticated user
+- Trigger: type in composer textarea and/or change community selection
+- Main flow:
+1. User sees inline requirement hints near textarea before submitting.
+2. Requirement statuses update live as content and selected community change.
+3. Publish button enables only when all requirements are met:
+   - minimum 3 characters
+   - community selected
+   - posting policy requirement satisfied (followed community target)
+
 ## UC-03: Missing or misconfigured env
 - Actor: maintainer
 - Trigger: deploy or run app without Supabase env vars

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 type ComposerCommunity = {
@@ -158,19 +158,37 @@ export function usePostingCommunities({
     return availableCommunities[0]?.id ?? 0;
   }, [availableCommunities, selectedCommunityId]);
 
-  return {
-    availableCommunities,
-    selectedCommunityId,
-    effectiveCommunityId,
-    isLoadingCommunities: isAuthenticated ? isLoadingFollowedCommunities : false,
-    loadError: isAuthenticated ? followedCommunitiesLoadError : null,
-    setSelectedCommunityId,
-    reloadFollowedCommunities: () => setReloadCounter((value) => value + 1),
-    resetToSeed: () => {
-      setFetchedCommunities([]);
-      setSelectedCommunityId(seedCommunities[0]?.id ?? 0);
-      setFollowedCommunitiesLoadError(null);
-      setIsLoadingFollowedCommunities(false);
-    },
-  };
+  const reloadFollowedCommunities = useCallback(() => {
+    setReloadCounter((value) => value + 1);
+  }, []);
+
+  const resetToSeed = useCallback(() => {
+    setFetchedCommunities([]);
+    setSelectedCommunityId(seedCommunities[0]?.id ?? 0);
+    setFollowedCommunitiesLoadError(null);
+    setIsLoadingFollowedCommunities(false);
+  }, [seedCommunities]);
+
+  return useMemo(
+    () => ({
+      availableCommunities,
+      selectedCommunityId,
+      effectiveCommunityId,
+      isLoadingCommunities: isAuthenticated ? isLoadingFollowedCommunities : false,
+      loadError: isAuthenticated ? followedCommunitiesLoadError : null,
+      setSelectedCommunityId,
+      reloadFollowedCommunities,
+      resetToSeed,
+    }),
+    [
+      availableCommunities,
+      effectiveCommunityId,
+      followedCommunitiesLoadError,
+      isAuthenticated,
+      isLoadingFollowedCommunities,
+      reloadFollowedCommunities,
+      resetToSeed,
+      selectedCommunityId,
+    ]
+  );
 }

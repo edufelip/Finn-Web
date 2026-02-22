@@ -86,3 +86,11 @@
 - When authenticated and `feed` is missing, landing defaults to `following`.
 - Anonymous users cannot access `following`; requests must coerce to `explore`.
 - In following mode, feed data must come from communities followed by the current user only.
+
+## BR-17: Inline composer guidance
+- Composer publish form must show lightweight inline requirements near the textarea before submit.
+- Inline requirements must include:
+  - minimum content length (at least 3 non-whitespace characters)
+  - community selection
+  - posting policy reminder (publishing only to followed communities)
+- Publish button state must be derived from the same requirement model rendered in the UI.

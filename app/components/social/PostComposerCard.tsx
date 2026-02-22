@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLandingAuth } from '../auth/LandingAuthProvider';
-import ComposerFollowRecommendations from './ComposerFollowRecommendations';
-import ComposerPublishForm from './ComposerPublishForm';
+import ComposerAuthenticatedPanel from './ComposerAuthenticatedPanel';
+import ComposerCardHeader from './ComposerCardHeader';
+import ComposerToneChips from './ComposerToneChips';
+import { deriveComposerGuidance } from './composer-guidance';
 import { useFollowCommunity } from './useFollowCommunity';
 import { usePostingCommunities } from './usePostingCommunities';
 
@@ -39,21 +41,28 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
     client: auth.client,
     userId: auth.session?.user?.id ?? null,
   });
+  const composerGuidance = useMemo(
+    () =>
+      deriveComposerGuidance({
+        content,
+        selectedCommunityId: postingCommunities.effectiveCommunityId,
+        availableCommunities: postingCommunities.availableCommunities,
+      }),
+    [content, postingCommunities.availableCommunities, postingCommunities.effectiveCommunityId]
+  );
 
   const canSubmit =
     auth.isAuthenticated &&
-    content.trim().length >= 3 &&
     !postingCommunities.isLoadingCommunities &&
-    postingCommunities.effectiveCommunityId > 0 &&
-    postingCommunities.availableCommunities.length > 0;
+    composerGuidance.isReadyToPublish;
 
-  const handleSignOut = async () => {
+  const handleSignOut = useCallback(async () => {
     await auth.signOut();
     postingCommunities.resetToSeed();
     setSubmitState({ status: 'idle', message: '' });
-  };
+  }, [auth, postingCommunities]);
 
-  const handleJoinCommunity = async (communityId: number) => {
+  const handleJoinCommunity = useCallback(async (communityId: number) => {
     setSubmitState({ status: 'pending', message: 'Joining community...' });
     const result = await follow.followCommunity(communityId);
     setSubmitState({
@@ -67,74 +76,47 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
 
     postingCommunities.setSelectedCommunityId(communityId);
     postingCommunities.reloadFollowedCommunities();
-  };
+  }, [follow, postingCommunities]);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!auth.client || !canSubmit || !auth.session?.user?.id) {
-      return;
-    }
+  const handleSubmit = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const currentUserId = auth.session?.user?.id;
+      if (!auth.client || !canSubmit || !currentUserId) {
+        return;
+      }
 
-    setSubmitState({ status: 'pending', message: 'Publishing your discussion...' });
-    const { error } = await auth.client.from('posts').insert({
-      content: content.trim(),
-      community_id: postingCommunities.effectiveCommunityId,
-      user_id: auth.session.user.id,
-    });
+      setSubmitState({ status: 'pending', message: 'Publishing your discussion...' });
+      const { error } = await auth.client.from('posts').insert({
+        content: content.trim(),
+        community_id: postingCommunities.effectiveCommunityId,
+        user_id: currentUserId,
+      });
 
-    if (error) {
-      setSubmitState({ status: 'error', message: error.message });
-      return;
-    }
+      if (error) {
+        setSubmitState({ status: 'error', message: error.message });
+        return;
+      }
 
-    setContent('');
-    setSubmitState({ status: 'success', message: 'Discussion published. Refreshing feed...' });
-    router.refresh();
-  };
+      setContent('');
+      setSubmitState({ status: 'success', message: 'Discussion published. Refreshing feed...' });
+      router.refresh();
+    },
+    [auth.client, auth.session?.user?.id, canSubmit, content, postingCommunities.effectiveCommunityId, router]
+  );
 
   return (
     <section
       id="composer"
       className="rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.08)] sm:p-4 2xl:p-5"
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--primary)]/15 text-sm font-semibold text-[color:var(--foreground)]">
-            {auth.isAuthenticated ? auth.displayName.slice(0, 1).toUpperCase() : 'U'}
-          </div>
-          <div className="min-w-0">
-            <h2 className="line-clamp-1 text-[15px] font-semibold leading-[1.25] text-[color:var(--foreground)] 2xl:leading-[1.32]">
-              Start a discussion
-            </h2>
-            <p className="mt-0.5 text-xs leading-[1.35] text-[color:var(--muted)] 2xl:leading-[1.45]">
-              {auth.isAuthenticated
-                ? `Signed in as ${auth.displayName}.`
-                : 'Sign in to start a discussion.'}
-            </p>
-          </div>
-        </div>
-        {auth.isAuthenticated ? (
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="rounded-full border border-[color:var(--outline)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--foreground)] transition hover:border-[color:var(--primary)]"
-          >
-            Sign out
-          </button>
-        ) : null}
-      </div>
+      <ComposerCardHeader
+        isAuthenticated={auth.isAuthenticated}
+        displayName={auth.displayName}
+        onSignOut={handleSignOut}
+      />
 
-      <div className="mt-3 flex flex-wrap gap-2 text-xs 2xl:mt-3.5">
-        <span className="rounded-full border border-[color:var(--outline)] bg-[color:var(--background)] px-3 py-1 text-[11px] text-[color:var(--muted)]">
-          High-signal only
-        </span>
-        <span className="rounded-full border border-[color:var(--outline)] bg-[color:var(--background)] px-3 py-1 text-[11px] text-[color:var(--muted)]">
-          Be specific
-        </span>
-        <span className="rounded-full border border-[color:var(--outline)] bg-[color:var(--background)] px-3 py-1 text-[11px] text-[color:var(--muted)]">
-          Cite context
-        </span>
-      </div>
+      <ComposerToneChips />
 
       {auth.isLoadingAuth ? (
         <p className="mt-4 text-sm text-[color:var(--muted)]">Loading authentication status...</p>
@@ -142,28 +124,22 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
 
       {!auth.isLoadingAuth && auth.isAuthenticated ? (
         <div className="mt-4">
-          {postingCommunities.isLoadingCommunities ? (
-            <p className="text-sm text-[color:var(--muted)]">Loading your followed communities...</p>
-          ) : postingCommunities.loadError ? (
-            <p className="text-sm text-rose-600">{postingCommunities.loadError}</p>
-          ) : postingCommunities.availableCommunities.length === 0 ? (
-            <ComposerFollowRecommendations
-              communities={topTrendingCommunities}
-              pendingCommunityId={follow.pendingCommunityId}
-              onJoin={handleJoinCommunity}
-            />
-          ) : (
-            <ComposerPublishForm
-              communities={postingCommunities.availableCommunities}
-              selectedCommunityId={postingCommunities.effectiveCommunityId}
-              onCommunityChange={postingCommunities.setSelectedCommunityId}
-              content={content}
-              onContentChange={setContent}
-              canSubmit={canSubmit}
-              isSubmitting={submitState.status === 'pending'}
-              onSubmit={handleSubmit}
-            />
-          )}
+          <ComposerAuthenticatedPanel
+            isLoadingCommunities={postingCommunities.isLoadingCommunities}
+            loadError={postingCommunities.loadError}
+            availableCommunities={postingCommunities.availableCommunities}
+            topTrendingCommunities={topTrendingCommunities}
+            pendingCommunityId={follow.pendingCommunityId}
+            onJoinCommunity={handleJoinCommunity}
+            selectedCommunityId={postingCommunities.effectiveCommunityId}
+            onCommunityChange={postingCommunities.setSelectedCommunityId}
+            content={content}
+            onContentChange={setContent}
+            guidance={composerGuidance}
+            canSubmit={canSubmit}
+            isSubmitting={submitState.status === 'pending'}
+            onSubmit={handleSubmit}
+          />
         </div>
       ) : null}
 

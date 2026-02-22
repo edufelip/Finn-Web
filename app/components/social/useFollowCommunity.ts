@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 type UseFollowCommunityInput = {
@@ -75,8 +75,11 @@ export function useFollowCommunity({ client, userId }: UseFollowCommunityInput):
     [client, userId]
   );
 
-  return {
-    pendingCommunityId,
-    followCommunity,
-  };
+  return useMemo(
+    () => ({
+      pendingCommunityId,
+      followCommunity,
+    }),
+    [followCommunity, pendingCommunityId]
+  );
 }

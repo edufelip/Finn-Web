@@ -1,6 +1,8 @@
 'use client';
 
 import type { FormEvent } from 'react';
+import ComposerGuidanceList from './ComposerGuidanceList';
+import type { ComposerGuidance } from './composer-guidance';
 
 type ComposerCommunity = {
   id: number;
@@ -13,6 +15,7 @@ type ComposerPublishFormProps = {
   onCommunityChange: (value: number) => void;
   content: string;
   onContentChange: (value: string) => void;
+  guidance: ComposerGuidance;
   canSubmit: boolean;
   isSubmitting: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
@@ -24,6 +27,7 @@ export default function ComposerPublishForm({
   onCommunityChange,
   content,
   onContentChange,
+  guidance,
   canSubmit,
   isSubmitting,
   onSubmit,
@@ -59,6 +63,8 @@ export default function ComposerPublishForm({
           className="mt-2 w-full resize-y rounded-xl border border-[color:var(--outline)] bg-[color:var(--surface)] px-3 py-2 text-[13px] leading-relaxed text-[color:var(--foreground)] outline-none transition placeholder:text-[color:var(--muted)]/80 focus:border-[color:var(--primary)]"
         />
       </label>
+
+      <ComposerGuidanceList guidance={guidance} />
 
       <button
         type="submit"
