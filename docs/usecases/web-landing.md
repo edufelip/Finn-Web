@@ -62,9 +62,18 @@
 - Trigger: submit composer form on `/`
 - Main flow:
 1. User signs in via magic link.
-2. User selects a community and writes post content.
-3. Web inserts a new row in `public.posts` with the authenticated `user_id`.
-4. Feed refreshes after successful publish.
+2. Web loads communities the user follows from `public.subscriptions`.
+3. User selects one followed community in the dropdown and writes discussion content.
+4. Web inserts a new row in `public.posts` with authenticated `user_id` and selected `community_id`.
+5. Feed refreshes after successful publish.
+
+## UC-11: Authenticated user has no followed communities
+- Actor: authenticated user
+- Trigger: open composer on `/` with zero rows in `public.subscriptions` for current user
+- Main flow:
+1. User is authenticated and opens the composer.
+2. Web resolves an empty followed-community list.
+3. Composer keeps publish action unavailable and shows follow-required guidance.
 
 ## UC-03: Missing or misconfigured env
 - Actor: maintainer

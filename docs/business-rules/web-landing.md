@@ -50,3 +50,9 @@
   - posts: content, community title/slug, user name
   - topics: label
 - Search must not change backend RPC contracts; filtering is applied to fetched landing payload.
+
+## BR-12: Follow-gated discussion publishing
+- Only authenticated users can publish discussions from landing composer.
+- Community dropdown for publish must contain only communities followed by current user (`public.subscriptions`).
+- Publish insert must use selected followed community as `community_id`.
+- Database insert policy must enforce follow membership to prevent bypass outside UI.

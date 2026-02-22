@@ -37,9 +37,10 @@
 
 ## TC-08: Authenticated users can publish
 1. Sign in through composer magic link flow.
-2. Select a community and enter valid content (>= 3 chars).
-3. Submit form.
-4. Expected: insert succeeds and feed refreshes without runtime errors.
+2. Verify community dropdown contains only communities the user follows.
+3. Select a followed community and enter valid content (>= 3 chars).
+4. Submit form.
+5. Expected: insert succeeds and feed refreshes without runtime errors.
 
 ## TC-04: Responsive layout
 1. Test at 375px, 768px, 1280px widths.
@@ -75,6 +76,22 @@
 2. Expected: posts section shows “No posts match” empty state.
 3. Click `Clear` in toolbar or summary card.
 4. Expected: URL returns to `/` and full landing dataset is restored.
+
+## TC-13: Store badges are clickable
+1. Open `/` and scroll to the `Join the conversation from anywhere.` card.
+2. Click both store badges.
+3. Expected: each badge opens a valid external URL in a new tab.
+4. Expected: no disabled badge rendering on landing.
+
+## TC-14: Authenticated user without follows cannot publish
+1. Sign in with a user that has zero `public.subscriptions` rows.
+2. Open `/` and scroll to composer.
+3. Expected: publish form does not allow submit and shows follow-required guidance.
+
+## TC-15: Policy blocks posting to non-followed community
+1. Sign in with a valid user.
+2. Attempt insert into `public.posts` using a community not present in user subscriptions (via SQL editor or API call).
+3. Expected: insert is rejected by `posts_insert_own` policy.
 
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
