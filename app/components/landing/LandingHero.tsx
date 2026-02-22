@@ -4,6 +4,7 @@ import ThemeToggle from '../ThemeToggle';
 import ToolbarSearchForm from './ToolbarSearchForm';
 import LandingAuthTrigger from './LandingAuthTrigger';
 import { brand } from '../../../brand';
+import type { LandingFeedScope } from '../../../lib/landing/feed-scope';
 import { buildLandingFeedHref } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 
@@ -12,9 +13,16 @@ type LandingHeroProps = {
   playStoreUrl: string;
   searchQuery: string;
   sortMode: LandingPostSortMode;
+  feedScope: LandingFeedScope | null;
 };
 
-export default function LandingHero({ appStoreUrl, playStoreUrl, searchQuery, sortMode }: LandingHeroProps) {
+export default function LandingHero({
+  appStoreUrl,
+  playStoreUrl,
+  searchQuery,
+  sortMode,
+  feedScope,
+}: LandingHeroProps) {
   const primaryStoreUrl = appStoreUrl || playStoreUrl;
 
   return (
@@ -40,10 +48,14 @@ export default function LandingHero({ appStoreUrl, playStoreUrl, searchQuery, so
         </div>
 
         <div className="hidden w-full max-w-lg items-center gap-2 md:flex">
-          <ToolbarSearchForm initialQuery={searchQuery} initialSortMode={sortMode} />
+          <ToolbarSearchForm
+            initialQuery={searchQuery}
+            initialSortMode={sortMode}
+            initialFeedScope={feedScope}
+          />
           {searchQuery ? (
             <Link
-              href={buildLandingFeedHref({ searchQuery: '', sortMode })}
+              href={buildLandingFeedHref({ searchQuery: '', sortMode, feedScope })}
               className="shrink-0 rounded-full border border-[color:var(--outline)] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--muted)] transition hover:border-[color:var(--primary)] hover:text-[color:var(--foreground)]"
             >
               Clear

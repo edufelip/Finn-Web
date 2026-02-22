@@ -73,3 +73,16 @@
 - Modal must offer Apple OAuth only on Apple Safari.
 - OAuth sign-in must return to the same landing URL state after provider redirect.
 - Email OTP fallback must call `signInWithOtp` with `shouldCreateUser=true` and verify through `verifyOtp` (`type='email'`).
+
+## BR-15: Feed query-state contract
+- Landing feed URL state supports `feed` query param with values `explore` and `following`.
+- Unknown or missing `feed` values must normalize by viewer context:
+  - authenticated viewer defaults to `following`
+  - anonymous viewer defaults to `explore`
+- `feed` state must compose with search (`q`) and sort (`sort`) params without dropping either param during navigation.
+
+## BR-16: Signed-in feed prioritization
+- Signed-in users must have a `Following` feed tab and an `Explore all` tab.
+- When authenticated and `feed` is missing, landing defaults to `following`.
+- Anonymous users cannot access `following`; requests must coerce to `explore`.
+- In following mode, feed data must come from communities followed by the current user only.

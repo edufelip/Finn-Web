@@ -1,5 +1,8 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
+import type { LandingFeedScope } from '../../../lib/landing/feed-scope';
 import { buildLandingFeedHref } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPost } from '../../../lib/landing/types';
@@ -8,6 +11,7 @@ type FeaturedPostsSectionProps = {
   posts: LandingPost[];
   searchQuery: string;
   sortMode: LandingPostSortMode;
+  feedScope: LandingFeedScope | null;
 };
 
 const SORT_TABS: Array<{ value: LandingPostSortMode; label: string }> = [
@@ -77,7 +81,12 @@ function formatDate(value: string | null): string {
   });
 }
 
-export default function FeaturedPostsSection({ posts, searchQuery, sortMode }: FeaturedPostsSectionProps) {
+export default function FeaturedPostsSection({
+  posts,
+  searchQuery,
+  sortMode,
+  feedScope,
+}: FeaturedPostsSectionProps) {
   if (!posts.length) {
     if (searchQuery) {
       return (
@@ -102,7 +111,7 @@ export default function FeaturedPostsSection({ posts, searchQuery, sortMode }: F
           return (
             <Link
               key={tab.value}
-              href={buildLandingFeedHref({ searchQuery, sortMode: tab.value })}
+              href={buildLandingFeedHref({ searchQuery, sortMode: tab.value, feedScope })}
               aria-current={isActive ? 'page' : undefined}
               className={`rounded-full px-4 py-1.5 text-[13px] transition ${
                 isActive

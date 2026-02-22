@@ -1,4 +1,5 @@
 import { APP_STORE_URL, PLAY_STORE_URL } from '../store-links';
+import { normalizeLandingFeedScope } from '../lib/landing/feed-scope';
 import { filterLandingDataByQuery, normalizeSearchQuery } from '../lib/landing/filter-landing-data';
 import { getLandingData } from '../lib/landing/get-landing-data';
 import { normalizeLandingPostSort, sortLandingPosts } from '../lib/landing/sort-landing-posts';
@@ -13,6 +14,7 @@ type HomePageProps = {
   searchParams?: Promise<{
     q?: string | string[];
     sort?: string | string[];
+    feed?: string | string[];
   }>;
 };
 
@@ -20,6 +22,7 @@ export default async function Home({ searchParams }: HomePageProps) {
   const resolvedSearchParams = (await searchParams) ?? {};
   const searchQuery = normalizeSearchQuery(resolvedSearchParams.q);
   const sortMode = normalizeLandingPostSort(resolvedSearchParams.sort);
+  const feedScope = normalizeLandingFeedScope(resolvedSearchParams.feed);
   const landingData = await getLandingData();
   const filteredLandingData = filterLandingDataByQuery(landingData, searchQuery);
   const sortedLandingData = {
@@ -46,6 +49,7 @@ export default async function Home({ searchParams }: HomePageProps) {
             playStoreUrl={PLAY_STORE_URL}
             searchQuery={searchQuery}
             sortMode={sortMode}
+            feedScope={feedScope}
           />
           <div className="mx-auto w-full max-w-[100rem] px-4 pb-24 pt-5 sm:px-6 lg:pt-7">
             <SocialFeedLayout
@@ -54,6 +58,7 @@ export default async function Home({ searchParams }: HomePageProps) {
               playStoreUrl={PLAY_STORE_URL}
               searchQuery={searchQuery}
               sortMode={sortMode}
+              feedScope={feedScope}
             />
           </div>
         </LandingAuthProvider>

@@ -132,6 +132,31 @@
 4. Click `Sign out`.
 5. Expected: session ends and `Log in` trigger returns.
 
+## TC-20: Feed query-state composes with search and sort
+1. Open `/?feed=following`.
+2. Submit a toolbar search query.
+3. Expected: URL keeps `feed=following` and adds/updates `q`.
+4. Click `Top` in sort tabs.
+5. Expected: URL keeps `feed=following` and includes `sort=top`.
+6. Click `Clear` in search summary/toolbar.
+7. Expected: `q` is removed and `feed=following` remains.
+
+## TC-21: Signed-in users default to Following tab
+1. Sign in and open `/` without `feed` query param.
+2. Expected: landing updates to `feed=following` and shows `Following` as active tab.
+3. Expected: only followed-community posts are displayed.
+
+## TC-22: Feed scope tabs for signed-in users
+1. While signed in, verify both `Following` and `Explore all` tabs are visible.
+2. Click `Explore all`.
+3. Expected: URL includes `feed=explore` and feed switches to global posts.
+4. Click `Following`.
+5. Expected: URL includes `feed=following` and feed switches back.
+
+## TC-23: Anonymous user cannot stay on Following scope
+1. While signed out, open `/?feed=following`.
+2. Expected: landing coerces to `feed=explore` and no following-only data is requested.
+
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
 2. Expected: no app-introduced hydration mismatch warnings.

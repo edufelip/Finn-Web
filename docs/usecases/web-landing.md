@@ -59,6 +59,24 @@
 3. Search summary appears with matched counts and clear action.
 4. If no posts match, feed shows an empty-state message for posts.
 
+## UC-13: Visitor keeps feed scope while navigating query/sort
+- Actor: anonymous or authenticated visitor
+- Trigger: open `/` with an explicit `feed` query param and interact with search/sort controls
+- Main flow:
+1. User opens landing with `feed=<scope>`.
+2. User submits search or changes sort mode.
+3. Landing keeps the same `feed` scope in URL while updating `q` and/or `sort`.
+4. User can clear search without dropping the current `feed` scope.
+
+## UC-14: Signed-in visitor opens following-first feed
+- Actor: authenticated visitor
+- Trigger: open `/` without explicit `feed` query
+- Main flow:
+1. Landing resolves authenticated session.
+2. Feed defaults to `Following`.
+3. Posts load from followed communities only.
+4. User can switch to `Explore all` and return to `Following` via scope tabs.
+
 ## UC-12: Visitor signs in from modal on landing
 - Actor: anonymous visitor
 - Trigger: click `Log in` from top toolbar or composer

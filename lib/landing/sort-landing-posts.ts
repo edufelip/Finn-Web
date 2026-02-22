@@ -1,4 +1,5 @@
 import { normalizeSearchQuery } from './filter-landing-data';
+import type { LandingFeedScope } from './feed-scope';
 import type { LandingPost } from './types';
 
 export const LANDING_POST_SORT_MODES = ['hot', 'new', 'top'] as const;
@@ -8,6 +9,7 @@ export type LandingPostSortMode = (typeof LANDING_POST_SORT_MODES)[number];
 type LandingFeedHrefInput = {
   searchQuery: string;
   sortMode: LandingPostSortMode;
+  feedScope?: LandingFeedScope | null;
 };
 
 const DEFAULT_SORT_MODE: LandingPostSortMode = 'hot';
@@ -72,7 +74,7 @@ export function sortLandingPosts(posts: LandingPost[], sortMode: LandingPostSort
   return sorted.sort((a, b) => hotScore(b, nowMs) - hotScore(a, nowMs) || compareByRecency(a, b) || compareById(a, b));
 }
 
-export function buildLandingFeedHref({ searchQuery, sortMode }: LandingFeedHrefInput): string {
+export function buildLandingFeedHref({ searchQuery, sortMode, feedScope }: LandingFeedHrefInput): string {
   const params = new URLSearchParams();
   const normalizedQuery = normalizeSearchQuery(searchQuery);
 
@@ -82,6 +84,10 @@ export function buildLandingFeedHref({ searchQuery, sortMode }: LandingFeedHrefI
 
   if (sortMode !== DEFAULT_SORT_MODE) {
     params.set('sort', sortMode);
+  }
+
+  if (feedScope) {
+    params.set('feed', feedScope);
   }
 
   const queryString = params.toString();

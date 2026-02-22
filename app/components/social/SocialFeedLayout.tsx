@@ -1,10 +1,11 @@
-import FeaturedPostsSection from '../landing/FeaturedPostsSection';
+import type { LandingFeedScope } from '../../../lib/landing/feed-scope';
 import type { LandingData } from '../../../lib/landing/types';
 import { buildLandingFeedHref } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 import Link from 'next/link';
 import CommunityRail from './CommunityRail';
 import FeedInsightsRail from './FeedInsightsRail';
+import LandingFeedSection from './LandingFeedSection';
 import PostComposerCard from './PostComposerCard';
 
 type SocialFeedLayoutProps = {
@@ -13,6 +14,7 @@ type SocialFeedLayoutProps = {
   playStoreUrl: string;
   searchQuery: string;
   sortMode: LandingPostSortMode;
+  feedScope: LandingFeedScope | null;
 };
 
 export default function SocialFeedLayout({
@@ -21,6 +23,7 @@ export default function SocialFeedLayout({
   playStoreUrl,
   searchQuery,
   sortMode,
+  feedScope,
 }: SocialFeedLayoutProps) {
   return (
     <section className="grid grid-cols-1 gap-5 md:grid-cols-12 lg:gap-6">
@@ -41,13 +44,19 @@ export default function SocialFeedLayout({
                 <p className="text-sm text-[color:var(--foreground)]">
                   Showing results for <span className="font-semibold">&quot;{searchQuery}&quot;</span>.
                 </p>
-                <p className="text-xs text-[color:var(--muted)]">
-                  {landingData.posts.length} posts · {landingData.communities.length} communities ·{' '}
-                  {landingData.topics.length} topics
-                </p>
+                {feedScope === 'following' ? (
+                  <p className="text-xs text-[color:var(--muted)]">
+                    Filtering your followed-community feed.
+                  </p>
+                ) : (
+                  <p className="text-xs text-[color:var(--muted)]">
+                    {landingData.posts.length} posts · {landingData.communities.length} communities ·{' '}
+                    {landingData.topics.length} topics
+                  </p>
+                )}
               </div>
               <Link
-                href={buildLandingFeedHref({ searchQuery: '', sortMode })}
+                href={buildLandingFeedHref({ searchQuery: '', sortMode, feedScope })}
                 className="rounded-full border border-[color:var(--outline)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--muted)] transition hover:border-[color:var(--primary)] hover:text-[color:var(--foreground)]"
               >
                 Clear
@@ -62,7 +71,12 @@ export default function SocialFeedLayout({
             title: community.title,
           }))}
         />
-        <FeaturedPostsSection posts={landingData.posts} searchQuery={searchQuery} sortMode={sortMode} />
+        <LandingFeedSection
+          featuredPosts={landingData.posts}
+          searchQuery={searchQuery}
+          sortMode={sortMode}
+          initialFeedScope={feedScope}
+        />
       </div>
 
       <div className="md:col-span-12 lg:col-span-3">
