@@ -6,6 +6,7 @@
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - Run:
   - `npm run lint`
+  - `npm run test`
   - `npm run build`
   - `npm run dev`
 
@@ -40,7 +41,9 @@
 2. Verify community dropdown contains only communities the user follows.
 3. Select a followed community and enter valid content (>= 3 chars).
 4. Submit form.
-5. Expected: insert succeeds and feed refreshes without runtime errors.
+5. Expected: a new optimistic card appears immediately at top of current feed scope.
+6. Expected: card status transitions from `Publishing...` to `Synced` when insert succeeds.
+7. Expected: no full feed refresh is required to see the newly published discussion.
 
 ## TC-04: Responsive layout
 1. Test at 375px, 768px, 1280px widths.
@@ -171,6 +174,28 @@
 8. Change community selection.
 9. Expected: community + posting policy requirements remain complete only for valid followed community options.
 10. Expected: publish button is enabled only when all requirement items are complete.
+
+## TC-25: Optimistic publish is scoped to active tab
+1. Sign in and switch to `Following`.
+2. Publish a valid discussion.
+3. Expected: optimistic card appears only in `Following`.
+4. Switch to `Explore all`.
+5. Expected: optimistic card does not appear there unless/until canonical explore data includes it.
+6. Repeat while starting in `Explore all`.
+7. Expected: optimistic card appears only in `Explore all`.
+
+## TC-26: Optimistic publish failure rollback
+1. Sign in and prepare a valid discussion in composer.
+2. Simulate insert failure (offline mode, blocked policy, or server-side forced error).
+3. Submit form.
+4. Expected: optimistic card appears briefly, then disappears immediately on failure.
+5. Expected: composer shows error message and user can retry without page refresh.
+
+## TC-27: Optimistic reconcile fallback prune
+1. Sign in and publish a valid discussion.
+2. Simulate canonical feed not returning the new post id during retries (e.g., temporary RPC lag/filter mismatch).
+3. Wait for reconcile fallback timeout window.
+4. Expected: committed optimistic card is removed automatically to prevent stale feed state.
 
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.

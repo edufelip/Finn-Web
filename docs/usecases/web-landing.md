@@ -95,7 +95,10 @@
 2. Web loads communities the user follows from `public.subscriptions`.
 3. User selects one followed community in the dropdown and writes discussion content.
 4. Web inserts a new row in `public.posts` with authenticated `user_id` and selected `community_id`.
-5. Feed refreshes after successful publish.
+5. Feed immediately shows an optimistic card at top in the currently active feed scope.
+6. On successful insert, optimistic card transitions to committed state and background reconcile starts.
+7. Reconcile removes the optimistic card after canonical feed data includes the persisted post id.
+8. If canonical data does not include persisted post within retry window, fallback prune removes stale optimistic card.
 
 ## UC-11: Authenticated user has no followed communities
 - Actor: authenticated user
@@ -117,6 +120,16 @@
    - minimum 3 characters
    - community selected
    - posting policy requirement satisfied (followed community target)
+
+## UC-16: Optimistic publish fails
+- Actor: authenticated user
+- Trigger: submit composer form but insert fails
+- Main flow:
+1. User submits a valid discussion.
+2. Feed inserts an optimistic card at top immediately.
+3. Insert request fails (network/policy/server error).
+4. Optimistic card is removed immediately.
+5. Composer surfaces failure state message and keeps user input for correction/resubmit.
 
 ## UC-03: Missing or misconfigured env
 - Actor: maintainer

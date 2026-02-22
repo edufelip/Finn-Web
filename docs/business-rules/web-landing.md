@@ -94,3 +94,14 @@
   - community selection
   - posting policy reminder (publishing only to followed communities)
 - Publish button state must be derived from the same requirement model rendered in the UI.
+
+## BR-18: Optimistic publish lifecycle
+- Successful publish submit must create an optimistic discussion card immediately at the top of the active feed scope.
+- Optimistic cards must be scoped to the currently active feed tab only (`explore` or `following`).
+- On insert failure, optimistic cards must be removed immediately (no retry state in-card for v1).
+- On insert success, optimistic cards must transition to committed state, then reconcile against canonical feed data in background.
+- Reconcile must remove committed optimistic cards once canonical rows for the same post id are present.
+- Reconcile strategy:
+  - `following`: trigger bounded background RPC reload retries.
+  - `explore`: trigger bounded background `router.refresh()` retries.
+- If canonical rows do not appear within retry window, committed optimistic cards must be pruned by fallback timeout to avoid stale UI state.
