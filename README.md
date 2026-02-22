@@ -26,7 +26,8 @@ Store URLs are project constants in `store-links.ts`:
 - `APP_STORE_URL`
 - `PLAY_STORE_URL`
 
-If these values are empty, store badges render in disabled state.
+Current overrides point to direct App Store and Google Play listings.
+If overrides are cleared, fallback search URLs keep badges clickable.
 
 ## Scripts
 - `npm run dev`
