@@ -16,7 +16,6 @@ type ComposerPublishFormProps = {
   canSubmit: boolean;
   isSubmitting: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
-  emptyStateMessage: string;
 };
 
 export default function ComposerPublishForm({
@@ -28,10 +27,9 @@ export default function ComposerPublishForm({
   canSubmit,
   isSubmitting,
   onSubmit,
-  emptyStateMessage,
 }: ComposerPublishFormProps) {
   if (!communities.length) {
-    return <p className="text-sm text-[color:var(--muted)]">{emptyStateMessage}</p>;
+    return null;
   }
 
   return (

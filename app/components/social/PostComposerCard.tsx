@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLandingAuth } from '../auth/LandingAuthProvider';
+import ComposerFollowRecommendations from './ComposerFollowRecommendations';
 import ComposerPublishForm from './ComposerPublishForm';
-import { useComposerAuth } from './useComposerAuth';
+import { useFollowCommunity } from './useFollowCommunity';
 import { usePostingCommunities } from './usePostingCommunities';
 
 type ComposerCommunity = {
@@ -23,14 +25,19 @@ type SubmitState = {
 
 export default function PostComposerCard({ communities }: PostComposerCardProps) {
   const router = useRouter();
-  const auth = useComposerAuth();
+  const { auth, openAuthModal } = useLandingAuth();
   const [content, setContent] = useState('');
   const [submitState, setSubmitState] = useState<SubmitState>({ status: 'idle', message: '' });
+  const topTrendingCommunities = useMemo(() => communities.slice(0, 5), [communities]);
   const postingCommunities = usePostingCommunities({
     client: auth.client,
     isAuthenticated: auth.isAuthenticated,
     currentUserId: auth.session?.user?.id ?? null,
     seedCommunities: communities,
+  });
+  const follow = useFollowCommunity({
+    client: auth.client,
+    userId: auth.session?.user?.id ?? null,
   });
 
   const canSubmit =
@@ -44,6 +51,22 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
     await auth.signOut();
     postingCommunities.resetToSeed();
     setSubmitState({ status: 'idle', message: '' });
+  };
+
+  const handleJoinCommunity = async (communityId: number) => {
+    setSubmitState({ status: 'pending', message: 'Joining community...' });
+    const result = await follow.followCommunity(communityId);
+    setSubmitState({
+      status: result.ok ? 'success' : 'error',
+      message: result.message,
+    });
+
+    if (!result.ok) {
+      return;
+    }
+
+    postingCommunities.setSelectedCommunityId(communityId);
+    postingCommunities.reloadFollowedCommunities();
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -123,6 +146,12 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
             <p className="text-sm text-[color:var(--muted)]">Loading your followed communities...</p>
           ) : postingCommunities.loadError ? (
             <p className="text-sm text-rose-600">{postingCommunities.loadError}</p>
+          ) : postingCommunities.availableCommunities.length === 0 ? (
+            <ComposerFollowRecommendations
+              communities={topTrendingCommunities}
+              pendingCommunityId={follow.pendingCommunityId}
+              onJoin={handleJoinCommunity}
+            />
           ) : (
             <ComposerPublishForm
               communities={postingCommunities.availableCommunities}
@@ -133,9 +162,20 @@ export default function PostComposerCard({ communities }: PostComposerCardProps)
               canSubmit={canSubmit}
               isSubmitting={submitState.status === 'pending'}
               onSubmit={handleSubmit}
-              emptyStateMessage="Follow at least one community to start a discussion."
             />
           )}
+        </div>
+      ) : null}
+
+      {!auth.isLoadingAuth && !auth.isAuthenticated ? (
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={openAuthModal}
+            className="rounded-full bg-[color:var(--primary)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition hover:brightness-110"
+          >
+            Log in to start discussion
+          </button>
         </div>
       ) : null}
 

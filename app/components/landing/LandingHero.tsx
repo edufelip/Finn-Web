@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ThemeToggle from '../ThemeToggle';
 import ToolbarSearchForm from './ToolbarSearchForm';
+import LandingAuthTrigger from './LandingAuthTrigger';
 import { brand } from '../../../brand';
 import { buildLandingFeedHref } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
@@ -57,6 +58,7 @@ export default function LandingHero({ appStoreUrl, playStoreUrl, searchQuery, so
           >
             Write
           </a>
+          <LandingAuthTrigger />
           <ThemeToggle />
           {primaryStoreUrl ? (
             <a

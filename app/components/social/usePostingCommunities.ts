@@ -22,6 +22,7 @@ type UsePostingCommunitiesResult = {
   isLoadingCommunities: boolean;
   loadError: string | null;
   setSelectedCommunityId: (value: number) => void;
+  reloadFollowedCommunities: () => void;
   resetToSeed: () => void;
 };
 
@@ -52,6 +53,7 @@ export function usePostingCommunities({
   const [selectedCommunityId, setSelectedCommunityId] = useState<number>(seedCommunities[0]?.id ?? 0);
   const [isLoadingFollowedCommunities, setIsLoadingFollowedCommunities] = useState(false);
   const [followedCommunitiesLoadError, setFollowedCommunitiesLoadError] = useState<string | null>(null);
+  const [reloadCounter, setReloadCounter] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -142,7 +144,7 @@ export function usePostingCommunities({
     return () => {
       active = false;
     };
-  }, [client, currentUserId, isAuthenticated]);
+  }, [client, currentUserId, isAuthenticated, reloadCounter]);
 
   const availableCommunities = useMemo(
     () => (isAuthenticated ? fetchedCommunities : seedCommunities),
@@ -163,6 +165,7 @@ export function usePostingCommunities({
     isLoadingCommunities: isAuthenticated ? isLoadingFollowedCommunities : false,
     loadError: isAuthenticated ? followedCommunitiesLoadError : null,
     setSelectedCommunityId,
+    reloadFollowedCommunities: () => setReloadCounter((value) => value + 1),
     resetToSeed: () => {
       setFetchedCommunities([]);
       setSelectedCommunityId(seedCommunities[0]?.id ?? 0);

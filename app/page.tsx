@@ -3,6 +3,7 @@ import { filterLandingDataByQuery, normalizeSearchQuery } from '../lib/landing/f
 import { getLandingData } from '../lib/landing/get-landing-data';
 import { normalizeLandingPostSort, sortLandingPosts } from '../lib/landing/sort-landing-posts';
 import Link from 'next/link';
+import LandingAuthProvider from './components/auth/LandingAuthProvider';
 import LandingHero from './components/landing/LandingHero';
 import SocialFeedLayout from './components/social/SocialFeedLayout';
 
@@ -39,21 +40,23 @@ export default async function Home({ searchParams }: HomePageProps) {
       </div>
 
       <div className="relative z-10">
-        <LandingHero
-          appStoreUrl={APP_STORE_URL}
-          playStoreUrl={PLAY_STORE_URL}
-          searchQuery={searchQuery}
-          sortMode={sortMode}
-        />
-        <div className="mx-auto w-full max-w-[100rem] px-4 pb-24 pt-5 sm:px-6 lg:pt-7">
-          <SocialFeedLayout
-            landingData={sortedLandingData}
+        <LandingAuthProvider>
+          <LandingHero
             appStoreUrl={APP_STORE_URL}
             playStoreUrl={PLAY_STORE_URL}
             searchQuery={searchQuery}
             sortMode={sortMode}
           />
-        </div>
+          <div className="mx-auto w-full max-w-[100rem] px-4 pb-24 pt-5 sm:px-6 lg:pt-7">
+            <SocialFeedLayout
+              landingData={sortedLandingData}
+              appStoreUrl={APP_STORE_URL}
+              playStoreUrl={PLAY_STORE_URL}
+              searchQuery={searchQuery}
+              sortMode={sortMode}
+            />
+          </div>
+        </LandingAuthProvider>
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--outline)] bg-[color:var(--surface)] px-2 py-2 md:hidden">
