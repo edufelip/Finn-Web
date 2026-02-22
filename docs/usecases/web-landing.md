@@ -59,11 +59,21 @@
 3. Search summary appears with matched counts and clear action.
 4. If no posts match, feed shows an empty-state message for posts.
 
+## UC-12: Visitor signs in from modal on landing
+- Actor: anonymous visitor
+- Trigger: click `Log in` from top toolbar or composer
+- Main flow:
+1. User opens modal on landing (no route navigation).
+2. User chooses one auth method: Google OAuth (`Continue with Google`), Apple OAuth on Apple Safari (`Continue with Apple`), or email OTP fallback.
+3. For OAuth methods, web calls `supabase.auth.signInWithOAuth` and returns to the same landing URL.
+4. For OTP fallback, web calls `supabase.auth.signInWithOtp` (`shouldCreateUser=true`) then `supabase.auth.verifyOtp` (`type='email'`).
+5. Session is established in-place and composer unlocks after return/verification.
+
 ## UC-07: Authenticated user creates a post from web
 - Actor: authenticated user
 - Trigger: submit composer form on `/`
 - Main flow:
-1. User signs in via magic link.
+1. User signs in via landing modal auth flow.
 2. Web loads communities the user follows from `public.subscriptions`.
 3. User selects one followed community in the dropdown and writes discussion content.
 4. Web inserts a new row in `public.posts` with authenticated `user_id` and selected `community_id`.

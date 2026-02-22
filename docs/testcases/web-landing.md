@@ -33,10 +33,10 @@
 ## TC-07: Anonymous users cannot publish
 1. Open `/` in a browser without active session.
 2. Locate composer card.
-3. Expected: sign-in prompt is shown and publish form is not available.
+3. Expected: `Log in to start discussion` CTA is shown and publish form is not available.
 
 ## TC-08: Authenticated users can publish
-1. Sign in through composer magic link flow.
+1. Sign in through landing OTP modal flow.
 2. Verify community dropdown contains only communities the user follows.
 3. Select a followed community and enter valid content (>= 3 chars).
 4. Submit form.
@@ -103,6 +103,34 @@
 5. Expected: URL includes `sort=top` and feed order updates by engagement.
 6. Click `Hot`.
 7. Expected: feed order updates to hot ranking and URL removes `sort` when no other query params exist.
+
+## TC-17: Modal auth entry points from toolbar and composer
+1. Open `/` while signed out.
+2. Click `Log in` in top toolbar.
+3. Expected: modal opens without route navigation.
+4. Expected: `Continue with Google` is visible.
+5. Sign out and click `Log in to start discussion` from composer.
+6. Expected: same modal appears from composer entry point.
+7. Verify only one modal instance opens (no duplicated overlays/handlers).
+
+## TC-18: Modal auth methods by platform
+1. Open modal on Android/Windows device.
+2. Expected: Google + email OTP are visible; Apple button is hidden.
+3. Open modal on iOS/macOS Safari.
+4. Expected: Google + Apple + email OTP are visible.
+5. Open modal on iOS/macOS non-Safari browser.
+6. Expected: Apple button is hidden.
+7. Trigger Google OAuth and complete login.
+8. Expected: callback returns to landing URL and signed-in UI is shown.
+9. Trigger email OTP fallback and complete verification.
+10. Expected: session is created and composer unlocks.
+
+## TC-19: Signed-in toolbar controls on mobile
+1. Sign in on `/`.
+2. Switch to 375px viewport width.
+3. Expected: top toolbar shows `Sign out` control on mobile.
+4. Click `Sign out`.
+5. Expected: session ends and `Log in` trigger returns.
 
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.

@@ -63,3 +63,13 @@
 - `hot` is default when `sort` query param is missing or invalid.
 - Sort mode must be URL-driven and bookmark/share friendly through query param `sort`.
 - Search query `q` and sort mode must compose together in landing URL state.
+
+## BR-14: Modal authentication on landing
+- Landing auth entry points must be available in top toolbar and composer.
+- Landing must use a single global auth modal host shared by all entry points.
+- Authentication flow must happen in modal UI without route navigation to dedicated auth pages.
+- Signed-in users must be able to sign out from the top toolbar on both desktop and mobile viewports.
+- Modal must offer Google OAuth to all users.
+- Modal must offer Apple OAuth only on Apple Safari.
+- OAuth sign-in must return to the same landing URL state after provider redirect.
+- Email OTP fallback must call `signInWithOtp` with `shouldCreateUser=true` and verify through `verifyOtp` (`type='email'`).
