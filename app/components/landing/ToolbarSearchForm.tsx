@@ -2,13 +2,15 @@
 
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState, useTransition } from 'react';
-import { normalizeSearchQuery } from '../../../lib/landing/filter-landing-data';
+import { buildLandingFeedHref } from '../../../lib/landing/sort-landing-posts';
+import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 
 type ToolbarSearchFormProps = {
   initialQuery: string;
+  initialSortMode: LandingPostSortMode;
 };
 
-export default function ToolbarSearchForm({ initialQuery }: ToolbarSearchFormProps) {
+export default function ToolbarSearchForm({ initialQuery, initialSortMode }: ToolbarSearchFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [query, setQuery] = useState(initialQuery);
@@ -20,8 +22,7 @@ export default function ToolbarSearchForm({ initialQuery }: ToolbarSearchFormPro
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const normalizedQuery = normalizeSearchQuery(query);
-    const href = normalizedQuery ? `/?q=${encodeURIComponent(normalizedQuery)}` : '/';
+    const href = buildLandingFeedHref({ searchQuery: query, sortMode: initialSortMode });
 
     startTransition(() => {
       router.push(href);
@@ -30,6 +31,7 @@ export default function ToolbarSearchForm({ initialQuery }: ToolbarSearchFormPro
 
   return (
     <form action="/" method="get" onSubmit={handleSubmit} className="relative min-w-0 flex-1">
+      {initialSortMode !== 'hot' ? <input type="hidden" name="sort" value={initialSortMode} /> : null}
       <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[color:var(--muted)]">
         Search
       </span>

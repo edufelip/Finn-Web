@@ -56,3 +56,10 @@
 - Community dropdown for publish must contain only communities followed by current user (`public.subscriptions`).
 - Publish insert must use selected followed community as `community_id`.
 - Database insert policy must enforce follow membership to prevent bypass outside UI.
+- If user has zero follows, composer must show top-trending community recommendations with one-click `Join`.
+
+## BR-13: Feed sort modes
+- Feed sort must support `hot`, `new`, and `top` modes.
+- `hot` is default when `sort` query param is missing or invalid.
+- Sort mode must be URL-driven and bookmark/share friendly through query param `sort`.
+- Search query `q` and sort mode must compose together in landing URL state.

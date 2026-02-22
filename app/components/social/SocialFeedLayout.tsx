@@ -1,5 +1,7 @@
 import FeaturedPostsSection from '../landing/FeaturedPostsSection';
 import type { LandingData } from '../../../lib/landing/types';
+import { buildLandingFeedHref } from '../../../lib/landing/sort-landing-posts';
+import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 import Link from 'next/link';
 import CommunityRail from './CommunityRail';
 import FeedInsightsRail from './FeedInsightsRail';
@@ -10,6 +12,7 @@ type SocialFeedLayoutProps = {
   appStoreUrl: string;
   playStoreUrl: string;
   searchQuery: string;
+  sortMode: LandingPostSortMode;
 };
 
 export default function SocialFeedLayout({
@@ -17,6 +20,7 @@ export default function SocialFeedLayout({
   appStoreUrl,
   playStoreUrl,
   searchQuery,
+  sortMode,
 }: SocialFeedLayoutProps) {
   return (
     <section className="grid grid-cols-1 gap-5 md:grid-cols-12 lg:gap-6">
@@ -43,7 +47,7 @@ export default function SocialFeedLayout({
                 </p>
               </div>
               <Link
-                href="/"
+                href={buildLandingFeedHref({ searchQuery: '', sortMode })}
                 className="rounded-full border border-[color:var(--outline)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--muted)] transition hover:border-[color:var(--primary)] hover:text-[color:var(--foreground)]"
               >
                 Clear
@@ -58,7 +62,7 @@ export default function SocialFeedLayout({
             title: community.title,
           }))}
         />
-        <FeaturedPostsSection posts={landingData.posts} searchQuery={searchQuery} />
+        <FeaturedPostsSection posts={landingData.posts} searchQuery={searchQuery} sortMode={sortMode} />
       </div>
 
       <div className="md:col-span-12 lg:col-span-3">

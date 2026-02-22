@@ -15,7 +15,9 @@
 - Main flow:
 1. Web calls `get_web_featured_posts(limit_count, offset_count)`.
 2. UI renders post excerpt, author, community, likes, and comments.
-3. User can click to `/post/{postSlug}` deep-link fallback page.
+3. User can switch feed order using `Hot`, `New`, and `Top`.
+4. Landing updates URL sort state with `?sort=<mode>` (except default `hot`) and rerenders ordered posts.
+5. User can click to `/post/{postSlug}` deep-link fallback page.
 
 ## UC-05: Legacy community links remain valid
 - Actor: anonymous visitor
@@ -72,8 +74,10 @@
 - Trigger: open composer on `/` with zero rows in `public.subscriptions` for current user
 - Main flow:
 1. User is authenticated and opens the composer.
-2. Web resolves an empty followed-community list.
-3. Composer keeps publish action unavailable and shows follow-required guidance.
+2. Web resolves an empty followed-community list and shows top-trending recommendations.
+3. User taps `Join` on one recommended community.
+4. Web inserts `public.subscriptions` and reloads followed communities.
+5. Composer transitions to publish form with selected joined community.
 
 ## UC-03: Missing or misconfigured env
 - Actor: maintainer

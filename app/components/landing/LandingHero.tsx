@@ -3,14 +3,17 @@ import Link from 'next/link';
 import ThemeToggle from '../ThemeToggle';
 import ToolbarSearchForm from './ToolbarSearchForm';
 import { brand } from '../../../brand';
+import { buildLandingFeedHref } from '../../../lib/landing/sort-landing-posts';
+import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 
 type LandingHeroProps = {
   appStoreUrl: string;
   playStoreUrl: string;
   searchQuery: string;
+  sortMode: LandingPostSortMode;
 };
 
-export default function LandingHero({ appStoreUrl, playStoreUrl, searchQuery }: LandingHeroProps) {
+export default function LandingHero({ appStoreUrl, playStoreUrl, searchQuery, sortMode }: LandingHeroProps) {
   const primaryStoreUrl = appStoreUrl || playStoreUrl;
 
   return (
@@ -36,10 +39,10 @@ export default function LandingHero({ appStoreUrl, playStoreUrl, searchQuery }: 
         </div>
 
         <div className="hidden w-full max-w-lg items-center gap-2 md:flex">
-          <ToolbarSearchForm initialQuery={searchQuery} />
+          <ToolbarSearchForm initialQuery={searchQuery} initialSortMode={sortMode} />
           {searchQuery ? (
             <Link
-              href="/"
+              href={buildLandingFeedHref({ searchQuery: '', sortMode })}
               className="shrink-0 rounded-full border border-[color:var(--outline)] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--muted)] transition hover:border-[color:var(--primary)] hover:text-[color:var(--foreground)]"
             >
               Clear

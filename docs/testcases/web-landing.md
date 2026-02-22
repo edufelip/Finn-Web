@@ -86,12 +86,23 @@
 ## TC-14: Authenticated user without follows cannot publish
 1. Sign in with a user that has zero `public.subscriptions` rows.
 2. Open `/` and scroll to composer.
-3. Expected: publish form does not allow submit and shows follow-required guidance.
+3. Expected: composer shows top-trending community recommendations with `Join` action.
+4. Click `Join` on one recommendation.
+5. Expected: user is subscribed, publish form appears, and selected community equals joined community.
 
 ## TC-15: Policy blocks posting to non-followed community
 1. Sign in with a valid user.
 2. Attempt insert into `public.posts` using a community not present in user subscriptions (via SQL editor or API call).
 3. Expected: insert is rejected by `posts_insert_own` policy.
+
+## TC-16: Feed sort modes are functional
+1. Open `/` and note the first 3 posts in default mode.
+2. Click `New`.
+3. Expected: URL includes `?sort=new` (or `?q=<query>&sort=new` when searching) and feed order updates by recency.
+4. Click `Top`.
+5. Expected: URL includes `sort=top` and feed order updates by engagement.
+6. Click `Hot`.
+7. Expected: feed order updates to hot ranking and URL removes `sort` when no other query params exist.
 
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.

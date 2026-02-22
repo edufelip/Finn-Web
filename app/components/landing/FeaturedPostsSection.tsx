@@ -1,11 +1,20 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { buildLandingFeedHref } from '../../../lib/landing/sort-landing-posts';
+import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPost } from '../../../lib/landing/types';
 
 type FeaturedPostsSectionProps = {
   posts: LandingPost[];
   searchQuery: string;
+  sortMode: LandingPostSortMode;
 };
+
+const SORT_TABS: Array<{ value: LandingPostSortMode; label: string }> = [
+  { value: 'hot', label: 'Hot' },
+  { value: 'new', label: 'New' },
+  { value: 'top', label: 'Top' },
+];
 
 function Avatar({ imageUrl, label }: { imageUrl: string | null; label: string }) {
   if (!imageUrl) {
@@ -68,7 +77,7 @@ function formatDate(value: string | null): string {
   });
 }
 
-export default function FeaturedPostsSection({ posts, searchQuery }: FeaturedPostsSectionProps) {
+export default function FeaturedPostsSection({ posts, searchQuery, sortMode }: FeaturedPostsSectionProps) {
   if (!posts.length) {
     if (searchQuery) {
       return (
@@ -88,11 +97,23 @@ export default function FeaturedPostsSection({ posts, searchQuery }: FeaturedPos
   return (
     <section className="space-y-3.5">
       <div className="flex flex-wrap items-center gap-2 pb-0.5">
-        <span className="rounded-full border border-[color:var(--outline)] bg-[color:var(--surface)] px-4 py-1.5 text-[13px] font-semibold text-[color:var(--foreground)]">
-          Hot
-        </span>
-        <span className="rounded-full px-4 py-1.5 text-[13px] font-medium text-[color:var(--muted)]">New</span>
-        <span className="rounded-full px-4 py-1.5 text-[13px] font-medium text-[color:var(--muted)]">Top</span>
+        {SORT_TABS.map((tab) => {
+          const isActive = sortMode === tab.value;
+          return (
+            <Link
+              key={tab.value}
+              href={buildLandingFeedHref({ searchQuery, sortMode: tab.value })}
+              aria-current={isActive ? 'page' : undefined}
+              className={`rounded-full px-4 py-1.5 text-[13px] transition ${
+                isActive
+                  ? 'border border-[color:var(--outline)] bg-[color:var(--surface)] font-semibold text-[color:var(--foreground)]'
+                  : 'font-medium text-[color:var(--muted)] hover:bg-[color:var(--surface)]'
+              }`}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
       </div>
 
       <div className="space-y-3.5">
