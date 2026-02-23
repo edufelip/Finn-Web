@@ -105,3 +105,10 @@
   - `following`: trigger bounded background RPC reload retries.
   - `explore`: trigger bounded background `router.refresh()` retries.
 - If canonical rows do not appear within retry window, committed optimistic cards must be pruned by fallback timeout to avoid stale UI state.
+
+## BR-19: Search typeahead and recent history
+- Top toolbar search must provide typeahead suggestions for communities, topics, and authors on desktop and mobile.
+- Selecting a suggestion must navigate via URL query params (`q`, preserving `sort` and `feed`) to keep search shareable.
+- Search input must provide keyboard navigation for suggestion list (ArrowUp/ArrowDown/Enter/Escape).
+- Recent searches must be stored client-side per browser with dedupe and bounded history.
+- Empty query focus should prioritize recent searches before live suggestions.

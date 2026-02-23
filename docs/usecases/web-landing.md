@@ -59,6 +59,17 @@
 3. Search summary appears with matched counts and clear action.
 4. If no posts match, feed shows an empty-state message for posts.
 
+## UC-17: Visitor uses search typeahead and recent history
+- Actor: anonymous or authenticated visitor
+- Trigger: focus top toolbar search input (desktop or mobile) and type
+- Main flow:
+1. Visitor focuses the search input and sees recent searches when query is empty.
+2. Visitor types at least one character and sees ranked suggestions for communities, topics, and authors.
+3. Visitor navigates suggestions via keyboard arrows or pointer.
+4. Visitor selects a suggestion (Enter/click).
+5. Landing navigates using URL-based search (`q`) while preserving active `sort` and `feed`.
+6. Selected/entered query is saved to recent searches in browser storage.
+
 ## UC-13: Visitor keeps feed scope while navigating query/sort
 - Actor: anonymous or authenticated visitor
 - Trigger: open `/` with an explicit `feed` query param and interact with search/sort controls

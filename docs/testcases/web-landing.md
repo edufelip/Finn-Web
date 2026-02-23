@@ -197,6 +197,30 @@
 3. Wait for reconcile fallback timeout window.
 4. Expected: committed optimistic card is removed automatically to prevent stale feed state.
 
+## TC-28: Search typeahead suggestions and URL navigation
+1. Open `/` on desktop viewport (`md` and above), then repeat on mobile viewport (`375px`).
+2. Focus top toolbar search input and type `lea`.
+3. Expected: suggestion list opens with matching communities/topics/authors.
+4. Press ArrowDown and Enter on one suggestion.
+5. Expected: URL updates with `?q=<selected>` and preserves existing `sort`/`feed` params.
+6. Expected: feed rerenders according to selected query.
+
+## TC-29: Recent searches lifecycle
+1. Submit at least 2 different toolbar searches.
+2. Clear input and focus search field.
+3. Expected: recent searches appear in suggestion popover.
+4. Click `Clear` in recents popover header.
+5. Expected: recent list is removed for this browser session storage key and no recents are shown.
+
+## TC-30: Search keyboard accessibility
+1. Focus toolbar search input.
+2. Type query that yields multiple suggestions.
+3. Expected: ArrowDown/ArrowUp cycles active option.
+4. Press Escape.
+5. Expected: suggestion popover closes.
+6. Press Enter with an active suggestion.
+7. Expected: selected suggestion runs URL-based search.
+
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
 2. Expected: no app-introduced hydration mismatch warnings.
