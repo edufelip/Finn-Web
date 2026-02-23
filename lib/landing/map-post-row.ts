@@ -10,6 +10,7 @@ export type LandingPostRow = {
   community_id: number | string;
   community_slug?: string | null;
   community_title: string | null;
+  community_topic_label?: string | null;
   community_image_url: string | null;
   user_id: string | null;
   user_name: string | null;
@@ -60,6 +61,7 @@ export function mapLandingPostRow(row: LandingPostRow): LandingPost {
     communityId,
     communitySlug: buildSlugToken(communityId, communityTitle, row.community_slug),
     communityTitle,
+    communityTopicLabel: row.community_topic_label?.trim() || null,
     communityImageUrl: isHttpUrl(row.community_image_url) ? row.community_image_url : null,
     userId: row.user_id ?? '',
     userName: row.user_name?.trim() || 'Community member',

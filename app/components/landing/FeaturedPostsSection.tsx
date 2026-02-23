@@ -41,7 +41,12 @@ export default function FeaturedPostsSection({
 
       <div className="space-y-3.5">
         {posts.map((post) => (
-          <FeedPostCard key={'clientId' in post ? post.clientId : post.id} post={post} />
+          <FeedPostCard
+            key={'clientId' in post ? post.clientId : post.id}
+            post={post}
+            sortMode={sortMode}
+            feedScope={feedScope}
+          />
         ))}
       </div>
     </section>

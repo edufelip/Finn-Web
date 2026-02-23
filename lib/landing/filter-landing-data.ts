@@ -1,4 +1,5 @@
-import type { LandingCommunity, LandingData, LandingPost, LandingTopic } from './types';
+import type { LandingCommunity, LandingData, LandingTopic } from './types';
+import { buildLandingPostSearchText } from './post-search-text';
 
 const MAX_QUERY_LENGTH = 120;
 
@@ -25,15 +26,6 @@ function communitySearchText(community: LandingCommunity): string {
     normalizeText(normalizedSlug),
     normalizeText(community.description),
     normalizeText(community.topicLabel),
-  ].join(' ');
-}
-
-function postSearchText(post: LandingPost): string {
-  return [
-    normalizeText(post.content),
-    normalizeText(post.communityTitle),
-    normalizeText(post.communitySlug.replace(/^\d+-/, '')),
-    normalizeText(post.userName),
   ].join(' ');
 }
 
@@ -64,7 +56,7 @@ export function filterLandingDataByQuery(landingData: LandingData, searchQuery: 
     communities: landingData.communities.filter((community) =>
       includesAllTerms(communitySearchText(community), terms)
     ),
-    posts: landingData.posts.filter((post) => includesAllTerms(postSearchText(post), terms)),
+    posts: landingData.posts.filter((post) => includesAllTerms(buildLandingPostSearchText(post), terms)),
     topics: landingData.topics.filter((topic) => includesAllTerms(topicSearchText(topic), terms)),
   };
 }

@@ -1,6 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseServerClient, hasPublicSupabaseEnv } from '../supabase/server-client';
 import { buildSlugToken } from '../routing/slug-token';
+import {
+  applyCommunityTopicLabelsToPosts,
+  buildCommunityTopicLabelLookup,
+  collectMissingCommunityTopicIds,
+  mergeCommunityTopicLabelLookups,
+} from './community-topic-lookup';
+import { fetchCommunityTopicLabelLookupByIds } from './fetch-community-topic-lookup';
 import { mapLandingPostRow } from './map-post-row';
 import type { LandingPostRow } from './map-post-row';
 import type { LandingCommunity, LandingData, LandingPost, LandingTopic } from './types';
@@ -154,6 +161,15 @@ export async function getLandingData(): Promise<LandingData> {
     fetchPosts(client),
   ]);
 
+  const communityTopicLookup = buildCommunityTopicLabelLookup(communities);
+  const missingPostCommunityIds = collectMissingCommunityTopicIds(posts, communityTopicLookup);
+  const fetchedCommunityTopicLookup = await fetchCommunityTopicLabelLookupByIds(client, missingPostCommunityIds);
+  const mergedCommunityTopicLookup = mergeCommunityTopicLabelLookups(
+    communityTopicLookup,
+    fetchedCommunityTopicLookup
+  );
+  const postsWithCommunityTopics = applyCommunityTopicLabelsToPosts(posts, mergedCommunityTopicLookup);
+
   const hasAnyContent = topics.length > 0 || communities.length > 0 || posts.length > 0;
   if (!hasAnyContent) {
     diagnostics.push('No public landing content returned by RPC endpoints.');
@@ -162,7 +178,7 @@ export async function getLandingData(): Promise<LandingData> {
   return {
     topics,
     communities,
-    posts,
+    posts: postsWithCommunityTopics,
     status: hasAnyContent ? 'live' : 'empty',
     diagnostics,
   };

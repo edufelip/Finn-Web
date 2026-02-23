@@ -26,6 +26,7 @@ export type LandingPost = {
   communityId: number;
   communitySlug: string;
   communityTitle: string;
+  communityTopicLabel: string | null;
   communityImageUrl: string | null;
   userId: string;
   userName: string;

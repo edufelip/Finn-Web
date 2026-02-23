@@ -1,9 +1,6 @@
 import { normalizeSearchQuery } from './filter-landing-data';
+import { buildLandingPostSearchText } from './post-search-text';
 import type { LandingPost } from './types';
-
-function searchablePostText(post: LandingPost): string {
-  return `${post.content} ${post.communityTitle} ${post.communitySlug} ${post.userName}`.toLowerCase();
-}
 
 export function filterLandingPostsByQuery(posts: LandingPost[], rawQuery: string): LandingPost[] {
   const normalizedQuery = normalizeSearchQuery(rawQuery);
@@ -17,7 +14,7 @@ export function filterLandingPostsByQuery(posts: LandingPost[], rawQuery: string
   }
 
   return posts.filter((post) => {
-    const haystack = searchablePostText(post);
+    const haystack = buildLandingPostSearchText(post);
     return terms.every((term) => haystack.includes(term));
   });
 }

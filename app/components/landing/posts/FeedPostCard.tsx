@@ -1,19 +1,36 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
+import type { LandingFeedScope } from '../../../../lib/landing/feed-scope';
+import { buildPostContextChips } from '../../../../lib/landing/post-context-chips';
+import type { LandingPostSortMode } from '../../../../lib/landing/sort-landing-posts';
 import PostActionChip from './PostActionChip';
 import PostAvatar from './PostAvatar';
+import PostContextChips from './PostContextChips';
 import { formatCount, formatDate } from './post-format';
 import PostStatusBadge, { isPendingPost } from './PostStatusBadge';
 import type { LandingFeedPost } from './types';
 
 type FeedPostCardProps = {
   post: LandingFeedPost;
+  sortMode: LandingPostSortMode;
+  feedScope: LandingFeedScope | null;
 };
 
-function FeedPostCardComponent({ post }: FeedPostCardProps) {
+function FeedPostCardComponent({ post, sortMode, feedScope }: FeedPostCardProps) {
   const isPending = isPendingPost(post);
   const postHref = `/post/${post.slug}`;
+  const contextChips = useMemo(
+    () =>
+      buildPostContextChips({
+        communityId: post.communityId,
+        communityTitle: post.communityTitle,
+        communityTopicLabel: post.communityTopicLabel,
+        sortMode,
+        feedScope,
+      }),
+    [feedScope, post.communityId, post.communityTitle, post.communityTopicLabel, sortMode]
+  );
 
   return (
     <article className="overflow-hidden rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition hover:shadow-[0_8px_18px_rgba(15,23,42,0.12)]">
@@ -44,6 +61,7 @@ function FeedPostCardComponent({ post }: FeedPostCardProps) {
             </p>
           </Link>
         )}
+        <PostContextChips chips={contextChips} />
 
         {post.imageUrl ? (
           isPending ? (

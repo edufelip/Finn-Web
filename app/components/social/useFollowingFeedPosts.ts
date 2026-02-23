@@ -2,6 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import {
+  applyCommunityTopicLabelsToPosts,
+  collectMissingCommunityTopicIds,
+} from '../../../lib/landing/community-topic-lookup';
+import { fetchCommunityTopicLabelLookupByIds } from '../../../lib/landing/fetch-community-topic-lookup';
 import { mapLandingPostRow } from '../../../lib/landing/map-post-row';
 import type { LandingPostRow } from '../../../lib/landing/map-post-row';
 import type { LandingPost } from '../../../lib/landing/types';
@@ -62,7 +67,20 @@ export function useFollowingFeedPosts({
       }
 
       const normalizedPosts = (data as LandingPostRow[]).map(mapLandingPostRow);
-      setPosts(normalizedPosts);
+      const missingCommunityTopicIds = collectMissingCommunityTopicIds(normalizedPosts, {});
+      if (!missingCommunityTopicIds.length) {
+        setPosts(normalizedPosts);
+        setIsLoading(false);
+        return;
+      }
+
+      const fetchedCommunityTopicLookup = await fetchCommunityTopicLabelLookupByIds(client, missingCommunityTopicIds);
+      if (!active) {
+        return;
+      }
+
+      const enrichedPosts = applyCommunityTopicLabelsToPosts(normalizedPosts, fetchedCommunityTopicLookup);
+      setPosts(enrichedPosts);
       setIsLoading(false);
     };
 

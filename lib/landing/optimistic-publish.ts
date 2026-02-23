@@ -87,6 +87,7 @@ export function createOptimisticLandingPost({
     communityId,
     communitySlug: buildSlugToken(communityId, communityTitle),
     communityTitle,
+    communityTopicLabel: null,
     communityImageUrl: null,
     userId,
     userName,
