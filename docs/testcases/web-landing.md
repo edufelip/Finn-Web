@@ -221,6 +221,23 @@
 6. Press Enter with an active suggestion.
 7. Expected: selected suggestion runs URL-based search.
 
+## TC-31: Post context chips narrow feed slices
+1. Open `/` and locate any feed post card.
+2. Expected: each post shows a clickable community chip.
+3. If topic context exists, expected: topic chip also appears (prefixed with `#`).
+4. Click community chip while current URL includes `sort` and/or `feed`.
+5. Expected: landing navigates to `?q=<community>&...` while preserving existing `sort` and `feed`.
+6. Click topic chip (when present).
+7. Expected: landing navigates to `?q=<topic>&...` while preserving existing `sort` and `feed`.
+8. Expected: feed rerenders with tighter post slice for selected chip context.
+
+## TC-32: Topic chip query matches posts
+1. Open `/` with posts that have known community topics.
+2. Click a topic chip on a post card.
+3. Expected: at least the source post (or equivalent topic-matching posts) remains in feed results.
+4. Expected: no fallback/no-op navigation; URL query `q` reflects the clicked topic label.
+5. Expected: topic chip still appears for posts whose community is not present in the featured-community side rail (lookup fallback path).
+
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
 2. Expected: no app-introduced hydration mismatch warnings.

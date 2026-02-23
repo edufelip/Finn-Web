@@ -70,6 +70,17 @@
 5. Landing navigates using URL-based search (`q`) while preserving active `sort` and `feed`.
 6. Selected/entered query is saved to recent searches in browser storage.
 
+## UC-18: Visitor narrows feed through post context chips
+- Actor: anonymous or authenticated visitor
+- Trigger: click community/topic chip on a post card
+- Main flow:
+1. Visitor sees context chips on each post card:
+   - community chip (always)
+   - topic chip (when topic context is available)
+2. Visitor clicks one chip.
+3. Landing navigates with URL-based search (`q`) set to the chip label while preserving active `sort` and `feed`.
+4. Feed rerenders with tighter results scoped by selected community/topic context.
+
 ## UC-13: Visitor keeps feed scope while navigating query/sort
 - Actor: anonymous or authenticated visitor
 - Trigger: open `/` with an explicit `feed` query param and interact with search/sort controls

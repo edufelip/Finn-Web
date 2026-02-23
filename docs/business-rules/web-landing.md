@@ -13,7 +13,8 @@
 - Featured posts are ranked by likes/comments and recency.
 
 ## BR-04: Contract-first data access
-- Web landing reads through RPC contracts, not direct table coupling.
+- Web landing primary feed data reads through RPC contracts.
+- Read-only community-topic enrichment for post context is allowed through bounded `communities` lookups when post rows do not include topic label.
 - Contract changes require migration updates in `~/Documents/hybrid/finn/supabase`.
 
 ## BR-05: Graceful degradation
@@ -112,3 +113,12 @@
 - Search input must provide keyboard navigation for suggestion list (ArrowUp/ArrowDown/Enter/Escape).
 - Recent searches must be stored client-side per browser with dedupe and bounded history.
 - Empty query focus should prioritize recent searches before live suggestions.
+
+## BR-20: Post context chips
+- Each post card must expose clickable context chips for tighter feed slicing:
+  - community chip is always rendered from post community title
+  - topic chip renders only when topic context is available for the post community
+- Topic context should come from post payload when available, with community lookup fallback for missing topic labels.
+- Clicking any context chip must navigate through URL state by setting `q` to chip label.
+- Context-chip navigation must preserve current `sort` and `feed` query params.
+- Post query matching must consider community topic label when available so topic chips return expected post slices.
