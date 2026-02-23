@@ -122,3 +122,9 @@
 - Clicking any context chip must navigate through URL state by setting `q` to chip label.
 - Context-chip navigation must preserve current `sort` and `feed` query params.
 - Post query matching must consider community topic label when available so topic chips return expected post slices.
+
+## BR-21: Skeleton loading polish
+- Composer, feed, and rail loading states must render skeleton UI instead of text-only placeholders.
+- Skeleton layout must preserve card structure and approximate final dimensions to minimize layout shift.
+- Skeleton visuals must work in light and dark mode using Finn theme tokens.
+- Skeleton animations must respect reduced-motion preferences.

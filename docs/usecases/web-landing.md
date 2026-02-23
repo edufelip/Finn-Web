@@ -81,6 +81,14 @@
 3. Landing navigates with URL-based search (`q`) set to the chip label while preserving active `sort` and `feed`.
 4. Feed rerenders with tighter results scoped by selected community/topic context.
 
+## UC-19: Visitor sees intentional loading states
+- Actor: anonymous or authenticated visitor
+- Trigger: landing load/refresh or authenticated feed/composer async fetch
+- Main flow:
+1. Visitor encounters loading state for composer, feed, or rail content.
+2. UI renders structured skeleton placeholders matching final card layouts.
+3. Content resolves and replaces skeletons without abrupt layout jumps.
+
 ## UC-13: Visitor keeps feed scope while navigating query/sort
 - Actor: anonymous or authenticated visitor
 - Trigger: open `/` with an explicit `feed` query param and interact with search/sort controls

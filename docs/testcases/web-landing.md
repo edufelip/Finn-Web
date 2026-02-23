@@ -238,6 +238,22 @@
 4. Expected: no fallback/no-op navigation; URL query `q` reflects the clicked topic label.
 5. Expected: topic chip still appears for posts whose community is not present in the featured-community side rail (lookup fallback path).
 
+## TC-33: Composer loading uses skeletons
+1. Open `/` and force delayed auth/community fetch (slow network).
+2. Expected: composer loading state shows skeleton placeholders, not text-only loading copy.
+3. Expected: skeleton transitions to real composer controls once data resolves.
+
+## TC-34: Following feed loading uses skeletons
+1. Sign in and switch to `Following`.
+2. Simulate slow following-feed fetch.
+3. Expected: feed column shows post-card skeleton list instead of text-only loading message.
+4. Expected: resolved posts replace skeletons with no major layout jump.
+
+## TC-35: Route loading covers rail/composer/feed
+1. Navigate between landing states that trigger server render (`q`, `sort`, `feed` changes).
+2. Expected: route-level loading UI shows skeletons for composer, feed, and rail.
+3. Expected: skeletons respect light/dark mode and remain subtle under reduced-motion preferences.
+
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
 2. Expected: no app-introduced hydration mismatch warnings.
