@@ -3,6 +3,7 @@ import { normalizeLandingFeedScope } from '../lib/landing/feed-scope';
 import { filterLandingDataByQuery, normalizeSearchQuery } from '../lib/landing/filter-landing-data';
 import { getLandingData } from '../lib/landing/get-landing-data';
 import { normalizeLandingPostSort, sortLandingPosts } from '../lib/landing/sort-landing-posts';
+import { buildLandingSearchCandidates } from '../lib/search/build-suggestions';
 import Link from 'next/link';
 import LandingAuthProvider from './components/auth/LandingAuthProvider';
 import LandingHero from './components/landing/LandingHero';
@@ -24,6 +25,7 @@ export default async function Home({ searchParams }: HomePageProps) {
   const sortMode = normalizeLandingPostSort(resolvedSearchParams.sort);
   const feedScope = normalizeLandingFeedScope(resolvedSearchParams.feed);
   const landingData = await getLandingData();
+  const searchCandidates = buildLandingSearchCandidates(landingData);
   const filteredLandingData = filterLandingDataByQuery(landingData, searchQuery);
   const sortedLandingData = {
     ...filteredLandingData,
@@ -50,6 +52,7 @@ export default async function Home({ searchParams }: HomePageProps) {
             searchQuery={searchQuery}
             sortMode={sortMode}
             feedScope={feedScope}
+            searchCandidates={searchCandidates}
           />
           <div className="mx-auto w-full max-w-[100rem] px-4 pb-24 pt-5 sm:px-6 lg:pt-7">
             <SocialFeedLayout
