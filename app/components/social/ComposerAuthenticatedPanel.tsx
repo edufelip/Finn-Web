@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import ComposerFollowRecommendations from './ComposerFollowRecommendations';
 import ComposerPublishForm from './ComposerPublishForm';
 import type { ComposerGuidance } from './composer-guidance';
+import ComposerPublishFormSkeleton from './skeletons/ComposerPublishFormSkeleton';
 
 type ComposerCommunity = {
   id: number;
@@ -44,7 +45,7 @@ export default function ComposerAuthenticatedPanel({
   onSubmit,
 }: ComposerAuthenticatedPanelProps) {
   if (isLoadingCommunities) {
-    return <p className="text-sm text-[color:var(--muted)]">Loading your followed communities...</p>;
+    return <ComposerPublishFormSkeleton />;
   }
 
   if (loadError) {

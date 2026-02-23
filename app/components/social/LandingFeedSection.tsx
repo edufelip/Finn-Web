@@ -13,6 +13,7 @@ import { buildLandingFeedHref, sortLandingPosts } from '../../../lib/landing/sor
 import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPost } from '../../../lib/landing/types';
 import FeedScopeTabs from './FeedScopeTabs';
+import FeedSkeletonList from './skeletons/FeedSkeletonList';
 import { useFollowingFeedPosts } from './useFollowingFeedPosts';
 
 type LandingFeedSectionProps = {
@@ -145,9 +146,7 @@ export default function LandingFeedSection({
       ) : null}
 
       {isFollowingMode && followingFeed.isLoading && !hasOptimisticPosts ? (
-        <section className="rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
-          <p className="text-sm text-[color:var(--muted)]">Loading followed-community posts...</p>
-        </section>
+        <FeedSkeletonList count={3} withSortTabs={false} />
       ) : null}
 
       {isFollowingMode && followingFeed.errorMessage ? (

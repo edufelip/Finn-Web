@@ -92,3 +92,51 @@ h3 {
 ::selection {
   background: color-mix(in srgb, var(--primary) 20%, var(--surface));
 }
+
+@keyframes finn-skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.finn-skeleton {
+  position: relative;
+  overflow: hidden;
+  --finn-skeleton-base: color-mix(in srgb, var(--surface) 68%, var(--outline));
+  --finn-skeleton-sheen: color-mix(in srgb, var(--primary) 16%, transparent);
+  background: var(--finn-skeleton-base);
+}
+
+.finn-skeleton-inverse {
+  --finn-skeleton-base: color-mix(in srgb, white 24%, transparent);
+  --finn-skeleton-sheen: color-mix(in srgb, white 54%, transparent);
+}
+
+.finn-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--finn-skeleton-sheen) 45%,
+    transparent 100%
+  );
+  animation: finn-skeleton-shimmer 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finn-skeleton::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .finn-skeleton::after {
+    animation: none;
+  }
+}

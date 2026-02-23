@@ -1,13 +1,13 @@
-import { APP_STORE_URL, PLAY_STORE_URL } from '../store-links';
-import { normalizeLandingFeedScope } from '../lib/landing/feed-scope';
-import { filterLandingDataByQuery, normalizeSearchQuery } from '../lib/landing/filter-landing-data';
-import { getLandingData } from '../lib/landing/get-landing-data';
-import { normalizeLandingPostSort, sortLandingPosts } from '../lib/landing/sort-landing-posts';
-import { buildLandingSearchCandidates } from '../lib/search/build-suggestions';
+import { APP_STORE_URL, PLAY_STORE_URL } from '../../store-links';
+import { normalizeLandingFeedScope } from '../../lib/landing/feed-scope';
+import { filterLandingDataByQuery, normalizeSearchQuery } from '../../lib/landing/filter-landing-data';
+import { getLandingData } from '../../lib/landing/get-landing-data';
+import { normalizeLandingPostSort, sortLandingPosts } from '../../lib/landing/sort-landing-posts';
+import { buildLandingSearchCandidates } from '../../lib/search/build-suggestions';
 import Link from 'next/link';
-import LandingAuthProvider from './components/auth/LandingAuthProvider';
-import LandingHero from './components/landing/LandingHero';
-import SocialFeedLayout from './components/social/SocialFeedLayout';
+import LandingAuthProvider from '../components/auth/LandingAuthProvider';
+import LandingHero from '../components/landing/LandingHero';
+import SocialFeedLayout from '../components/social/SocialFeedLayout';
 
 export const dynamic = 'force-dynamic';
 

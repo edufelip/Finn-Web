@@ -12,6 +12,7 @@ import { deriveComposerGuidance } from './composer-guidance';
 import { useFollowCommunity } from './useFollowCommunity';
 import { usePublishDiscussion } from './usePublishDiscussion';
 import { usePostingCommunities } from './usePostingCommunities';
+import ComposerAuthStateSkeleton from './skeletons/ComposerAuthStateSkeleton';
 
 type ComposerCommunity = {
   id: number;
@@ -149,6 +150,7 @@ export default function PostComposerCard({
     <section
       id="composer"
       className="rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.08)] sm:p-4 2xl:p-5"
+      aria-busy={auth.isLoadingAuth || postingCommunities.isLoadingCommunities}
     >
       <ComposerCardHeader
         isAuthenticated={auth.isAuthenticated}
@@ -159,7 +161,9 @@ export default function PostComposerCard({
       <ComposerToneChips />
 
       {auth.isLoadingAuth ? (
-        <p className="mt-4 text-sm text-[color:var(--muted)]">Loading authentication status...</p>
+        <div className="mt-4">
+          <ComposerAuthStateSkeleton />
+        </div>
       ) : null}
 
       {!auth.isLoadingAuth && auth.isAuthenticated ? (
