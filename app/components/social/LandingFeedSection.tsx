@@ -1,17 +1,18 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import FeaturedPostsSection from '../landing/FeaturedPostsSection';
 import { useLandingAuth } from '../auth/LandingAuthProvider';
 import type { LandingFeedScope } from '../../../lib/landing/feed-scope';
+import { resolveLandingFeedEmptyState } from '../../../lib/landing/feed-empty-state';
 import { resolveEffectiveLandingFeedScope } from '../../../lib/landing/feed-scope';
 import { filterLandingPostsByQuery } from '../../../lib/landing/filter-landing-posts';
 import type { LandingOptimisticPost } from '../../../lib/landing/optimistic-publish';
 import { buildLandingFeedHref, sortLandingPosts } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPostSortMode } from '../../../lib/landing/sort-landing-posts';
 import type { LandingPost } from '../../../lib/landing/types';
+import FeedEmptyStateCard from './FeedEmptyStateCard';
 import FeedScopeTabs from './FeedScopeTabs';
 import FeedSkeletonList from './skeletons/FeedSkeletonList';
 import { useFollowingFeedPosts } from './useFollowingFeedPosts';
@@ -116,25 +117,21 @@ export default function LandingFeedSection({
     !followingFeed.errorMessage &&
     !sortedFollowingPosts.length
   ) {
+    const emptyState = resolveLandingFeedEmptyState({
+      searchQuery,
+      feedScope: effectiveFeedScope,
+      isAuthenticated: auth.isAuthenticated,
+    });
+
     return (
       <section className="space-y-3.5">
         <FeedScopeTabs activeScope={effectiveFeedScope} searchQuery={searchQuery} sortMode={sortMode} />
-        <section className="rounded-2xl border border-[color:var(--outline)] bg-[color:var(--surface)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
-          <p className="text-sm font-semibold text-[color:var(--foreground)]">
-            {searchQuery
-              ? `No followed-community posts match "${searchQuery}".`
-              : 'Followed communities have no approved posts yet.'}
-          </p>
-          <p className="mt-1 text-xs text-[color:var(--muted)]">
-            Switch to Explore all to browse posts from across Finn.
-          </p>
-          <Link
-            href={buildLandingFeedHref({ searchQuery, sortMode, feedScope: 'explore' })}
-            className="mt-3 inline-flex rounded-full border border-[color:var(--outline)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--foreground)] transition hover:border-[color:var(--primary)]"
-          >
-            Explore all
-          </Link>
-        </section>
+        <FeedEmptyStateCard
+          state={emptyState}
+          sortMode={sortMode}
+          feedScope={effectiveFeedScope}
+          isAuthenticated={auth.isAuthenticated}
+        />
       </section>
     );
   }
@@ -162,6 +159,7 @@ export default function LandingFeedSection({
           searchQuery={searchQuery}
           sortMode={sortMode}
           feedScope={feedScopeForLinks}
+          isAuthenticated={auth.isAuthenticated}
         />
       ) : null}
     </section>
