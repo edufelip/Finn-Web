@@ -254,6 +254,29 @@
 2. Expected: route-level loading UI shows skeletons for composer, feed, and rail.
 3. Expected: skeletons respect light/dark mode and remain subtle under reduced-motion preferences.
 
+## TC-36: Personalized empty-state actions in Following
+1. Sign in and open `/?feed=following&q=<query-with-no-following-results>`.
+2. Expected: feed empty card shows contextual actions including:
+   - `Follow communities`
+   - `Clear filter`
+   - `Explore topics`
+   - `Explore all`
+3. Click `Clear filter`.
+4. Expected: query is removed while remaining in `feed=following`.
+5. Click `Explore all`.
+6. Expected: URL switches to `feed=explore`.
+
+## TC-37: Personalized empty-state actions in Explore search
+1. Open `/?q=<query-with-no-results>` in explore scope (anonymous or authenticated).
+2. Expected: empty card shows:
+   - `Follow communities`
+   - `Clear filter`
+   - `Explore topics`
+3. Click `Follow communities`.
+4. Expected: navigation targets composer anchor (`#composer`) with feed context preserved.
+5. Click `Explore topics`.
+6. Expected: navigation targets topics anchor (`#topics`) with feed context preserved.
+
 ## TC-05: Hydration safety
 1. Load `/` in dev mode.
 2. Expected: no app-introduced hydration mismatch warnings.

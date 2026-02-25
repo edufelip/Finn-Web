@@ -128,3 +128,12 @@
 - Skeleton layout must preserve card structure and approximate final dimensions to minimize layout shift.
 - Skeleton visuals must work in light and dark mode using Finn theme tokens.
 - Skeleton animations must respect reduced-motion preferences.
+
+## BR-22: Personalized feed empty states
+- Empty feed/search states must always provide actionable next steps instead of passive text-only copy.
+- Action recommendations must be context-aware by feed scope and query state:
+  - `Follow communities`
+  - `Clear filter` (only when a search query is active)
+  - `Explore topics`
+- Following-scope empty states must also include `Explore all` as a direct escape hatch back to global feed.
+- Empty-state actions must preserve URL-driven sort/feed contracts where applicable.

@@ -89,6 +89,19 @@
 2. UI renders structured skeleton placeholders matching final card layouts.
 3. Content resolves and replaces skeletons without abrupt layout jumps.
 
+## UC-20: Visitor receives guided next actions on empty feed states
+- Actor: anonymous or authenticated visitor
+- Trigger: feed slice or search result resolves with zero posts
+- Main flow:
+1. Visitor reaches an empty feed/search state.
+2. Landing renders contextual recommendation actions, not passive copy only.
+3. Visitor can take immediate next steps through CTA actions:
+   - `Follow communities`
+   - `Clear filter` (when query exists)
+   - `Explore topics`
+   - `Explore all` (for following-scope empty states)
+4. CTA navigation preserves URL-driven sort/feed behavior while guiding toward non-empty slices.
+
 ## UC-13: Visitor keeps feed scope while navigating query/sort
 - Actor: anonymous or authenticated visitor
 - Trigger: open `/` with an explicit `feed` query param and interact with search/sort controls
